@@ -1,31 +1,45 @@
 # Publication facts and resource links come from publications.bib.
-- title: Verification of existing software
+- title: Building and verifying reliable software systems
   summary: >-
-    Specifications and machine-checked verification for existing Haskell and C software.
+    I develop programming abstractions for coordinating distributed programs and
+    techniques for verifying existing software. This includes library-level
+    choreographic programming, interaction-tree specifications, and proof-guided
+    simplification.
   works:
-    # Evidence: https://api.crossref.org/works/10.1017/S0956796820000283
-    - citekey: ready-set-verify-journal
+    # Evidence: https://doi.org/10.1145/3759164.3759352
+    - citekey: freer-arrow
       summary: >-
-        hs-to-coq translates portions of the Haskell containers library into Coq for verification.
-    # Evidence: https://arxiv.org/abs/1811.11911
-    - citekey: itree-server
+        Freer arrows support static analysis of computations in Haskell,
+        with choreographic programming as a case study.
+    # Evidence: https://doi.org/10.4230/LIPIcs.ITP.2026.16
+    - citekey: lvl-itrees
       summary: >-
-        Interaction trees connect specification, verification, and testing of a networked C server.
+        Proof-guided local-variable lifting produces simplified interaction-tree
+        programs and equivalence proofs together.
 
-- title: Semantics and cost analysis of functional programs
+- title: Mechanized cost analysis of lazy programs
   summary: >-
-    Semantic models for reasoning about the cost of lazy functional programs.
+    I develop semantic models and mechanized proofs for the cost of lazy
+    evaluation, including amortized analysis of persistent data structures.
   works:
     # Evidence: https://arxiv.org/abs/2406.14787
     - citekey: demand
       summary: >-
-        Bidirectional demand semantics supports mechanized reasoning about the cost of lazy functional programs.
-
-- title: Programming abstractions and mechanized reasoning
-  summary: >-
-    Models of effectful computation and their embeddings in proof assistants.
-  works:
-    # Evidence: https://arxiv.org/abs/2207.05227
-    - citekey: tlon
+        Bidirectional demand semantics supports mechanized cost analysis of lazy
+        programs, including proofs about amortization and persistent data structures.
+    # Evidence: https://doi.org/10.1007/978-3-032-22720-1_17
+    - citekey: memorist
       summary: >-
-        Composable program adverbs and Tlön embeddings model patterns of effectful computation in proof assistants.
+        Deterministic memorist semantics records fine-grained cost and usage
+        information through a monadic interface.
+
+- title: AI-assisted verification and reliable generated code
+  summary: >-
+    I study how large language models can assist proof development, and how formal
+    verification and executable checks can assess the reliability of generated code.
+  works:
+    # Evidence: https://doi.org/10.1145/3759425.3763391
+    - citekey: llm-fm
+      summary: >-
+        A case study examines LLM proof generation in hs-to-coq and Verdi,
+        including the effects of dependencies and source-file context.

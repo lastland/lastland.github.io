@@ -399,7 +399,7 @@ researchValidationTests = testGroup "YAML validation"
 
 researchPipelineTests :: TestTree
 researchPipelineTests = testGroup "parseResearch on the real selected.yaml"
-    [ testCase "the approved themes resolve four published Papers without duplicating bibliography facts" $ do
+    [ testCase "the approved themes resolve five published Papers without duplicating bibliography facts" $ do
         bib <- readFile "publications.bib"
         yaml <- readFile "research/selected.yaml"
         case parsePublications bib of
@@ -408,14 +408,14 @@ researchPipelineTests = testGroup "parseResearch on the real selected.yaml"
                 Left err -> assertFailure err
                 Right themes -> do
                     map themeTitle themes @?=
-                        [ "Verification of existing software"
-                        , "Semantics and cost analysis of functional programs"
-                        , "Programming abstractions and mechanized reasoning"
+                        [ "Building and verifying reliable software systems"
+                        , "Mechanized cost analysis of lazy programs"
+                        , "AI-assisted verification and reliable generated code"
                         ]
                     map (map (lookup "citekey") . themeWorks) themes @?=
-                        [ [Just "ready-set-verify-journal", Just "itree-server"]
-                        , [Just "demand"]
-                        , [Just "tlon"]
+                        [ [Just "freer-arrow", Just "lvl-itrees"]
+                        , [Just "demand", Just "memorist"]
+                        , [Just "llm-fm"]
                         ]
                     mapM_ (checkSource ps) (concatMap themeWorks themes)
     ]
