@@ -2,7 +2,7 @@
 title: "CS 669: Scholarship Skills"
 terms:
   - "Winter, 2026"
-summary: "Develop research, writing, presentation, and reviewing skills through an emphasis on reading, composition, and professional communication in computer science."
+summary: "Practice research, writing, presenting, and reviewing in computer science."
 materials-note: "Public course materials are not available on this page."
 show: true
 ---

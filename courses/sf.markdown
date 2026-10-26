@@ -3,7 +3,7 @@ title: "CS 410/510 TOP: Proof Assistants and Program Verification"
 terms:
   - "Spring, 2023"
   - "Spring, 2025"
-summary: "A hands-on introduction to the Coq proof assistant, from reasoning about properties to mechanically proving program correctness."
+summary: "Use Coq to build machine-checked proofs of program correctness."
 image: "puzzle.jpeg"
 image-width: 1000
 image-height: 667

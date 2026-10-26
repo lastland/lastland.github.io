@@ -5,7 +5,7 @@ terms:
   - "Winter, 2024"
   - "Fall, 2024"
   - "Fall, 2025"
-summary: "Learn the key ideas of functional programming through Haskell and use them to write readable, modular, and efficient code."
+summary: "Learn functional programming in Haskell to write clear, modular code."
 image: "magic.jpg"
 image-width: 1280
 image-height: 720
