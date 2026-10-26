@@ -760,14 +760,25 @@ a.icon-link {
     padding: 0;
 }
 
-.icon-link::after {
-    content: attr(data-label);
+.profile-tooltip {
     position: absolute;
-    bottom: calc(100% + var(--space-2));
+    bottom: 100%;
     right: 0;
     z-index: 5;
     width: max-content;
     max-width: min(var(--measure-tooltip), calc(100vw - var(--space-6)));
+    /* Padding bridges the visual gap, so the pointer can enter the help. */
+    padding-bottom: var(--space-2);
+    white-space: normal;
+    text-align: center;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(var(--space-1));
+    transition: opacity 0.15s ease, transform 0.15s ease, visibility 0.15s ease;
+}
+
+.profile-tooltip > span {
+    display: block;
     padding: var(--space-2) var(--space-3);
     border: var(--hairline) solid var(--border);
     border-radius: var(--radius-sm);
@@ -778,13 +789,6 @@ a.icon-link {
     font-size: var(--text-meta);
     font-weight: 500;
     line-height: 1.4;
-    white-space: normal;
-    text-align: center;
-    pointer-events: none;
-    opacity: 0;
-    visibility: hidden;
-    transform: translateY(var(--space-1));
-    transition: opacity 0.15s ease, transform 0.15s ease, visibility 0.15s ease;
 }
 
 a.contact-link:hover,
@@ -797,11 +801,16 @@ a.icon-link:focus-visible {
     text-decoration: none;
 }
 
-.icon-link:hover::after,
-.icon-link:focus::after {
+.icon-link:hover .profile-tooltip,
+.icon-link:focus .profile-tooltip {
     opacity: 1;
     visibility: visible;
     transform: translateY(0);
+}
+
+.icon-link.tooltip-dismissed .profile-tooltip {
+    opacity: 0;
+    visibility: hidden;
 }
 
 /* Portrait — offset accent block + photo */
@@ -1266,7 +1275,7 @@ main > .container > .hobbies-section {
         order: 1;
     }
     .hero-actions .icon-link { order: 2; }
-    .hero-actions .icon-link:nth-of-type(3)::after {
+    .hero-actions .icon-link:nth-of-type(3) .profile-tooltip {
         left: 0;
         right: auto;
     }

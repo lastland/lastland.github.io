@@ -23,17 +23,21 @@ pubsheading: Publications
                         <svg class="icon" aria-hidden="true"><use href="/images/icons.svg#mortarboard-fill"/></svg>
                         <span>Google Scholar</span>
                     </a>
-                    <a href="https://www.semanticscholar.org/author/Yao-Li/2377563754" target="_blank" rel="noopener noreferrer" class="icon-link" aria-label="View profile on Semantic Scholar (opens in new tab)" data-label="Semantic Scholar">
+                    <a href="https://www.semanticscholar.org/author/Yao-Li/2377563754" target="_blank" rel="noopener noreferrer" class="icon-link" aria-label="View profile on Semantic Scholar (opens in new tab)" aria-describedby="semantic-scholar-help">
                         <svg class="icon" aria-hidden="true"><use href="/images/icons.svg#book-half"/></svg>
+                        <span class="profile-tooltip" id="semantic-scholar-help" role="tooltip"><span>Semantic Scholar</span></span>
                     </a>
-                    <a href="https://orcid.org/0000-0001-8720-883X" target="_blank" rel="noopener noreferrer" class="icon-link" aria-label="View ORCID profile (opens in new tab)" data-label="ORCID">
+                    <a href="https://orcid.org/0000-0001-8720-883X" target="_blank" rel="noopener noreferrer" class="icon-link" aria-label="View ORCID profile (opens in new tab)" aria-describedby="orcid-help">
                         <svg class="icon" aria-hidden="true"><use href="/images/icons.svg#person-badge"/></svg>
+                        <span class="profile-tooltip" id="orcid-help" role="tooltip"><span>ORCID</span></span>
                     </a>
-                    <a href="https://www.linkedin.com/in/yaoli0/" target="_blank" rel="noopener noreferrer" class="icon-link" aria-label="View LinkedIn profile (opens in new tab)" data-label="LinkedIn">
+                    <a href="https://www.linkedin.com/in/yaoli0/" target="_blank" rel="noopener noreferrer" class="icon-link" aria-label="View LinkedIn profile (opens in new tab)" aria-describedby="linkedin-help">
                         <svg class="icon" aria-hidden="true"><use href="/images/icons.svg#linkedin"/></svg>
+                        <span class="profile-tooltip" id="linkedin-help" role="tooltip"><span>LinkedIn</span></span>
                     </a>
-                    <a href="https://github.com/lastland" target="_blank" rel="noopener noreferrer" class="icon-link" aria-label="View GitHub profile (opens in new tab)" data-label="GitHub">
+                    <a href="https://github.com/lastland" target="_blank" rel="noopener noreferrer" class="icon-link" aria-label="View GitHub profile (opens in new tab)" aria-describedby="github-help">
                         <svg class="icon" aria-hidden="true"><use href="/images/icons.svg#github"/></svg>
+                        <span class="profile-tooltip" id="github-help" role="tooltip"><span>GitHub</span></span>
                     </a>
                 </nav>
             </div>
@@ -60,7 +64,7 @@ pubsheading: Publications
             <ol class="selected-works" role="list">
                 $for(works)$
                 <li class="selected-work" id="selected-$citekey$">
-                    <h4 class="pub-title">$if(primaryurl)$<a href="$primaryurl$" class="pub-title-link" target="_blank" rel="noopener noreferrer">$title$</a>$else$$title$$endif$</h4>
+                    $partial("templates/pub-title.html")$
                     <p class="selected-summary">$summary$</p>
                     $partial("templates/pub-meta.html")$
                     $partial("templates/pub-resources.html")$

@@ -1,6 +1,6 @@
 --------------------------------------------------------------------------------
 {-# LANGUAGE OverloadedStrings #-}
-import           Control.Monad (filterM, (>=>))
+import           Control.Monad (filterM)
 import           Courses
 import           Data.List (isPrefixOf, sortOn)
 import           Data.Ord (Down (..))
@@ -34,19 +34,22 @@ navLinkPrefix = field "navLinkPrefix" $ \item -> do
     isIndex <- isIndexPage item
     return $ if isIndex then "" else "/index.html"
 
--- Navigation depends on post metadata, never compiled post pages: a page can
--- ask whether the blog has published content without depending on itself.
-navContext :: Context String
-navContext = navLinkPrefix
-    <> field "hasposts" (const $ do
-        identifiers <- getMatches "posts/*"
-        metas <- mapM loadPostMeta identifiers
-        if not (all postDraft metas)
-            then return "true"
-            else noResult "no published posts")
-    <> locationField "teachingnav" ("courses/" `isPrefixOf`)
-    <> locationField "publicationsnav" (== "publication.html")
-    <> locationField "blognav" (\path -> path == "blog.html" || "posts/" `isPrefixOf` path)
+-- Read dependencies before testing field presence: Hakyll discards dependencies
+-- collected by a field that returns noResult. This also rebuilds navigation
+-- when the first published post is added or an existing draft is promoted.
+-- Read metadata, never compiled post pages, to avoid a self-dependency.
+loadNavContext :: Compiler (Context String)
+loadNavContext = do
+    identifiers <- getMatches "posts/*"
+    metas <- mapM loadPostMeta identifiers
+    return $ navLinkPrefix
+        <> field "hasposts" (const $
+            if all postDraft metas
+                then noResult "no published posts"
+                else return "true")
+        <> locationField "teachingnav" ("courses/" `isPrefixOf`)
+        <> locationField "publicationsnav" (== "publication.html")
+        <> locationField "blognav" (\path -> path == "blog.html" || "posts/" `isPrefixOf` path)
   where
     locationField key matches = field key $ \item ->
         if matches (toFilePath (itemIdentifier item))
@@ -271,10 +274,11 @@ postCtx = postContext
 -- Wrap a rendered post body in the post and default templates and relativize
 -- URLs. Shared by the standard and Alectryon post-page compilers.
 wrapPostPage :: Item String -> Compiler (Item String)
-wrapPostPage =
-    loadAndApplyTemplate "templates/post.html" postCtx
-    >=> loadAndApplyTemplate "templates/default.html" (postCtx <> navContext)
-    >=> relativizeUrls
+wrapPostPage item = do
+    navigation <- loadNavContext
+    loadAndApplyTemplate "templates/post.html" postCtx item
+        >>= loadAndApplyTemplate "templates/default.html" (postCtx <> navigation)
+        >>= relativizeUrls
 
 -- A post page compiler. Posts without an "alectryon" front-matter field follow
 -- the standard pipeline (skylighting Coq highlighting). Posts WITH the field —
@@ -382,11 +386,13 @@ main = do
         match "courses/*" $ do
             route $ setExtension "html"
             -- boldToB: this site's prose bold means attention, not importance.
-            compile $ pandocCompilerWithTransform
-                          defaultHakyllReaderOptions defaultHakyllWriterOptions boldToB
-                >>= loadAndApplyTemplate "templates/course.html"  (courseContext <> defaultContext)
-                >>= loadAndApplyTemplate "templates/default.html" (navContext <> defaultContext)
-                >>= relativizeUrls
+            compile $ do
+                navigation <- loadNavContext
+                pandocCompilerWithTransform
+                    defaultHakyllReaderOptions defaultHakyllWriterOptions boldToB
+                    >>= loadAndApplyTemplate "templates/course.html"  (courseContext <> defaultContext)
+                    >>= loadAndApplyTemplate "templates/default.html" (navigation <> defaultContext)
+                    >>= relativizeUrls
 
         match "posts/*" $ do
             route $ setExtension "html"
@@ -463,12 +469,13 @@ pubsContext =
 -- Compile a top-level page: the page body is itself a template, then it is
 -- wrapped in default.html.
 renderPage :: Context String -> Compiler (Item String)
-renderPage context =
+renderPage context = do
+    navigation <- loadNavContext
+    let ctx = context <> navigation <> defaultContext
     getResourceBody
         >>= applyAsTemplate ctx
         >>= loadAndApplyTemplate "templates/default.html" ctx
         >>= relativizeUrls
-  where ctx = context <> navContext <> defaultContext
 
 --------------------------------------------------------------------------------
 

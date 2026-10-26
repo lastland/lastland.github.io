@@ -1,5 +1,5 @@
 <li class="pub-entry" id="paper-$citekey$">
-    <h4 class="pub-title">$if(primaryurl)$<a href="$primaryurl$" class="pub-title-link" target="_blank" rel="noopener noreferrer">$title$</a>$else$$title$$endif$</h4>
+    $partial("templates/pub-title.html")$
     <p class="pub-authors">$authorshtml$</p>
     $partial("templates/pub-meta.html")$
     $partial("templates/pub-resources.html")$

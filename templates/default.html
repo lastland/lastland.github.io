@@ -122,6 +122,20 @@
                     if (!savedTheme) setTheme(e.matches ? 'dark' : 'light');
                 });
 
+                // Profile help remains hoverable; Escape dismisses it without
+                // requiring the user to move their pointer or keyboard focus.
+                var profileLinks = document.querySelectorAll('.icon-link');
+                profileLinks.forEach(function(link) {
+                    function resetTooltip() { link.classList.remove('tooltip-dismissed'); }
+                    link.addEventListener('mouseenter', resetTooltip);
+                    link.addEventListener('focus', resetTooltip);
+                });
+                document.addEventListener('keydown', function(e) {
+                    if (e.key === 'Escape') profileLinks.forEach(function(link) {
+                        if (link.matches(':hover, :focus')) link.classList.add('tooltip-dismissed');
+                    });
+                });
+
                 // Mobile nav toggle (replaces Bootstrap collapse)
                 var navToggler = document.getElementById('site-nav-toggler');
                 var navMenu    = document.getElementById('site-nav-menu');

@@ -35,8 +35,9 @@ Moving a draft to published: remove `draft`, ensure a Venue derives (and drop
 The rendered `<li>` for one Paper — title, authors, meta line, resource
 buttons. One template (`templates/pub-entry.html`) renders every Pub entry in
 the complete homepage and standalone lists, published or draft. Its
-`paper-$citekey$` anchor identifies the Paper. The shared `pub-meta.html` and
-`pub-resources.html` partials also render metadata and links for selected works.
+`paper-$citekey$` anchor identifies the Paper. The shared `pub-title.html`,
+`pub-meta.html`, and `pub-resources.html` partials also render titles, metadata,
+and links for selected works.
 
 **PaperYear**:
 A year and its Papers, derived by `Publications.groupPapersByYear`. Grouping
