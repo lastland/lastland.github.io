@@ -7,22 +7,24 @@ pubsheading: Publications
     <div class="hero">
         <div class="hero-grid">
             <div class="hero-content">
-                <h1 class="hero-name">Yao Li (李垚), Ph.D.</h1>
-                <p class="hero-subtitle">Tenure-track Assistant Professor<br>Portland State University</p>
+                <h1 class="hero-name">Yao Li (<span class="hero-name-cjk" lang="zh">李垚</span>), Ph.D.</h1>
+                <p class="hero-subtitle">Tenure-track Assistant Professor<br><a href="https://www.pdx.edu/computer-science/" target="_blank" rel="noopener noreferrer">Portland State University</a></p>
+                <p class="hero-research">I work on programming languages and formal verification, developing semantics and tools for mechanized reasoning about programs.</p>
                 <div class="hero-lead">
-                    <p>I am a tenure-track assistant professor at <a href="https://www.pdx.edu/computer-science/" target="_blank" rel="noopener noreferrer">Portland State University</a>.</p>
                     <p>I obtained my Ph.D. in computer and information science from the University of Pennsylvania in 2022, under the guidance of <a href="https://www.cis.upenn.edu/~sweirich/" rel="noopener noreferrer">Stephanie Weirich</a>.</p>
                     <p>You can call me Yao. My preferred pronoun is <a href="https://pronoun.is/he" rel="noopener noreferrer">he/him</a> or <a href="https://pronoun.is/they/.../themselves" rel="noopener noreferrer">they/them</a>.</p>
                 </div>
                 <nav class="hero-actions" aria-label="Social media and contact links">
-                    <a href="mailto:liyao@pdx.edu" class="icon-link" aria-label="Send email to liyao@pdx.edu" data-label="Email">
+                    <a href="mailto:liyao@pdx.edu" class="contact-link" aria-label="Email Yao Li at liyao@pdx.edu">
                         <svg class="icon" aria-hidden="true"><use href="/images/icons.svg#envelope-fill"/></svg>
+                        <span>Email</span>
+                    </a>
+                    <a href="https://scholar.google.com/citations?user=SwV1nU0AAAAJ&hl=en" target="_blank" rel="noopener noreferrer" class="contact-link" aria-label="Google Scholar profile for Yao Li (opens in new tab)">
+                        <svg class="icon" aria-hidden="true"><use href="/images/icons.svg#mortarboard-fill"/></svg>
+                        <span>Google Scholar</span>
                     </a>
                     <a href="https://www.semanticscholar.org/author/Yao-Li/2377563754" target="_blank" rel="noopener noreferrer" class="icon-link" aria-label="View profile on Semantic Scholar (opens in new tab)" data-label="Semantic Scholar">
                         <svg class="icon" aria-hidden="true"><use href="/images/icons.svg#book-half"/></svg>
-                    </a>
-                    <a href="https://scholar.google.com/citations?user=SwV1nU0AAAAJ&hl=en" target="_blank" rel="noopener noreferrer" class="icon-link" aria-label="View profile on Google Scholar (opens in new tab)" data-label="Google Scholar">
-                        <svg class="icon" aria-hidden="true"><use href="/images/icons.svg#mortarboard-fill"/></svg>
                     </a>
                     <a href="https://orcid.org/0000-0001-8720-883X" target="_blank" rel="noopener noreferrer" class="icon-link" aria-label="View ORCID profile (opens in new tab)" data-label="ORCID">
                         <svg class="icon" aria-hidden="true"><use href="/images/icons.svg#person-badge"/></svg>
@@ -44,32 +46,58 @@ pubsheading: Publications
 
 <section id="research" class="mb-5 pt-5">
     <div class="d-flex align-items-center mb-4">
-        <h2 class="section-header mb-0 me-3">Research Group</h2>
+        <h2 class="section-header mb-0 me-3">Research</h2>
         <div class="flex-grow-1 border-bottom"></div>
     </div>
-    <p class="research-intro text-muted mb-3">Student researchers and alumni in my group.</p>
-    <div class="row g-3">
-        <div class="col-lg-7">
-            <div class="card module-card h-100 bg-light border-0">
-                <div class="card-body">
-                    <h3 class="h5 card-title"><svg class="icon text-primary me-2" aria-hidden="true"><use href="/images/icons.svg#people-fill"/></svg> Current Ph.D. Students</h3>
-                    <ul class="list-unstyled mb-0 people-list">
-                        <li class="mb-2"><svg class="icon text-muted me-2" aria-hidden="true"><use href="/images/icons.svg#mortarboard"/></svg><a href="https://ian.kariniemi.dev/" rel="noopener noreferrer" class="text-decoration-none">Ian Kariniemi</a></li>
-                        <li class="mb-2"><svg class="icon text-muted me-2" aria-hidden="true"><use href="/images/icons.svg#mortarboard"/></svg>Yiming Lin</li>
-                        <li class="mb-2"><svg class="icon text-muted me-2" aria-hidden="true"><use href="/images/icons.svg#mortarboard"/></svg>Grant VanDomelen</li>
-                        <li><svg class="icon text-muted me-2" aria-hidden="true"><use href="/images/icons.svg#mortarboard"/></svg>Nicholas Coltharp</li>
-                    </ul>
-                    <p class="small text-muted mb-0 mt-3">I am currently at capacity and not taking new Ph.D. students.</p>
+    <p class="research-overview">My work connects programming-language semantics with machine-checked reasoning about software. These selected works introduce three recurring themes.</p>
+    <div class="research-themes">
+        $for(researchthemes)$
+        <div class="research-theme">
+            <div class="research-theme-intro">
+                <h3>$title$</h3>
+                <p>$summary$</p>
+            </div>
+            <ol class="selected-works" role="list">
+                $for(works)$
+                <li class="selected-work" id="selected-$citekey$">
+                    <h4 class="pub-title">$if(primaryurl)$<a href="$primaryurl$" class="pub-title-link" target="_blank" rel="noopener noreferrer">$title$</a>$else$$title$$endif$</h4>
+                    <p class="selected-summary">$summary$</p>
+                    $partial("templates/pub-meta.html")$
+                    $partial("templates/pub-resources.html")$
+                </li>
+                $endfor$
+            </ol>
+        </div>
+        $endfor$
+    </div>
+    <p class="research-links"><a class="text-link" href="#publications">Complete publications and drafts</a><a href="#group">Research group</a><a href="#teaching">Teaching</a></p>
+
+    <div id="group" class="research-group">
+        <h3 class="group-heading">Research Group</h3>
+        <p class="research-intro text-muted mb-3">Student researchers and alumni in my group.</p>
+        <div class="row g-3">
+            <div class="col-lg-7">
+                <div class="card module-card h-100 bg-light border-0">
+                    <div class="card-body">
+                        <h4 class="h5 card-title"><svg class="icon text-primary me-2" aria-hidden="true"><use href="/images/icons.svg#people-fill"/></svg> Current Ph.D. Students</h4>
+                        <ul class="list-unstyled mb-0 people-list">
+                            <li class="mb-2"><svg class="icon text-muted me-2" aria-hidden="true"><use href="/images/icons.svg#mortarboard"/></svg><a href="https://ian.kariniemi.dev/" rel="noopener noreferrer" class="text-decoration-none">Ian Kariniemi</a></li>
+                            <li class="mb-2"><svg class="icon text-muted me-2" aria-hidden="true"><use href="/images/icons.svg#mortarboard"/></svg>Yiming Lin</li>
+                            <li class="mb-2"><svg class="icon text-muted me-2" aria-hidden="true"><use href="/images/icons.svg#mortarboard"/></svg>Grant VanDomelen</li>
+                            <li><svg class="icon text-muted me-2" aria-hidden="true"><use href="/images/icons.svg#mortarboard"/></svg>Nicholas Coltharp</li>
+                        </ul>
+                        <p class="small text-muted mb-0 mt-3">I am currently at capacity and not taking new Ph.D. students.</p>
+                    </div>
                 </div>
             </div>
-        </div>
-        <div class="col-lg-5">
-            <div class="card module-card h-100 border-0">
-                <div class="card-body">
-                    <h3 class="h5 card-title"><svg class="icon text-primary me-2" aria-hidden="true"><use href="/images/icons.svg#person-history"/></svg> Past Students</h3>
-                    <ul class="list-unstyled mb-0 people-list">
-                        <li><svg class="icon text-success me-2" aria-hidden="true"><use href="/images/icons.svg#check-lg"/></svg><a href="https://catscomputerscreativewriting.tumblr.com/" target="_blank" rel="noopener noreferrer" class="text-decoration-none">Laura Israel</a> (Ph.D. student at Univ. of Konstanz)</li>
-                    </ul>
+            <div class="col-lg-5">
+                <div class="card module-card h-100 border-0">
+                    <div class="card-body">
+                        <h4 class="h5 card-title"><svg class="icon text-primary me-2" aria-hidden="true"><use href="/images/icons.svg#person-history"/></svg> Past Students</h4>
+                        <ul class="list-unstyled mb-0 people-list">
+                            <li><svg class="icon text-success me-2" aria-hidden="true"><use href="/images/icons.svg#check-lg"/></svg><a href="https://catscomputerscreativewriting.tumblr.com/" target="_blank" rel="noopener noreferrer" class="text-decoration-none">Laura Israel</a> (Ph.D. student at Univ. of Konstanz)</li>
+                        </ul>
+                    </div>
                 </div>
             </div>
         </div>
@@ -94,6 +122,8 @@ pubsheading: Publications
                         $endif$
                     </h3>
                     <p class="card-text text-muted"><svg class="icon me-2" aria-hidden="true"><use href="/images/icons.svg#calendar3"/></svg>$term$</p>
+                    <p class="course-summary">$summary$</p>
+                    $if(materials-note)$<p class="course-materials-note">$materials-note$</p>$endif$
                 </div>
             </div>
         </div>

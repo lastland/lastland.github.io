@@ -8,8 +8,10 @@
 module Publications
     ( -- * Interface
       Paper
+    , PaperYear
     , Publications(..)
     , parsePublications
+    , groupPapersByYear
       -- * Internals exposed for the test suite
     , PaperClass(..)
     , classify
@@ -24,7 +26,7 @@ module Publications
     , monthNum
     ) where
 
-import           Data.List   (intercalate, sortOn, isInfixOf)
+import           Data.List   (groupBy, intercalate, sortOn, isInfixOf)
 import           Data.Char   (toLower, isDigit, isUpper, isAlphaNum, isSpace)
 import           Data.Maybe  (fromMaybe)
 import           Data.Ord    (Down(..))
@@ -40,6 +42,9 @@ import           Text.Pandoc.Extensions (disableExtension, Extension(Ext_smart))
 
 -- A paper is a normalized, decoded assoc-list of fields ready for templates.
 type Paper = [(String, String)]
+
+-- One year of a publication list, newest year first.
+type PaperYear = (String, [Paper])
 
 -- Every paper is exactly one of these; 'classify' rejects anything else.
 data Publications = Publications
@@ -113,10 +118,30 @@ stripDisambig = unwords . filter (not . allDigits) . words
 -- "Last, First and First Last and ..." -> "First Last, First Last, ...".
 -- flipName is a no-op on names without a comma, so both orderings work.
 formatAuthors :: String -> String
-formatAuthors raw =
-    intercalate ", "
-  . map (stripDisambig . trim . decodeLaTeX . BibEntry.flipName)
+formatAuthors = intercalate ", " . normalizedAuthors
+
+normalizedAuthors :: String -> [String]
+normalizedAuthors raw =
+    map (stripDisambig . trim . decodeLaTeX . BibEntry.flipName)
   $ BibParse.splitAuthorList raw
+
+formatAuthorsHtml :: String -> String
+formatAuthorsHtml = intercalate ", " . map emphasize . normalizedAuthors
+  where
+    emphasize "Yao Li" = "<b>Yao Li</b>"
+    emphasize name = escapeHtml name
+
+-- Escape plain text once for HTML text or a quoted attribute. Unicode stays
+-- intact; markup is introduced only by the caller, after escaping.
+escapeHtml :: String -> String
+escapeHtml = concatMap escape
+  where
+    escape '&'  = "&amp;"
+    escape '<'  = "&lt;"
+    escape '>'  = "&gt;"
+    escape '"'  = "&quot;"
+    escape '\'' = "&#39;"
+    escape c    = [c]
 
 composeJournal :: String -> Maybe String -> Maybe String -> String
 composeJournal j (Just v) (Just n) = j ++ ", " ++ v ++ "(" ++ n ++ ")"
@@ -173,8 +198,11 @@ monthNum m = case map toLower (take 3 (trim m)) of
 
 toPaper :: BibEntry.T -> Paper
 toPaper e = concat
-    [ [("title",   decodeLaTeX (get "title"))]
+    [ [("citekey", BibEntry.identifier e)]
+    , [("title",   title)]
+    , [("titleattr", escapeHtml title)]
     , [("authors", formatAuthors (get "author"))]
+    , [("authorshtml", formatAuthorsHtml (get "author"))]
     , [("year",    trim (get "year"))]
     , kv     "venue"      (deriveVenue e)
     , kv     "metayear"   (metaYear e)
@@ -191,6 +219,7 @@ toPaper e = concat
     , kv     "_month"     (show . monthNum <$> f "month")
     ]
   where
+    title    = decodeLaTeX (get "title")
     f k      = trim <$> lookup k (BibEntry.fields e)
     get k    = fromMaybe "" (f k)
     kv  k    = maybe [] (\v -> [(k, v)])
@@ -202,3 +231,11 @@ sortPapers = sortOn (Down . key)
   where key p = ( readDef 0 (lookup "year"   p)
                 , readDef 0 (lookup "_month" p) )
         readDef d = maybe d (fromMaybe d . readMaybe . trim)
+
+-- | Years descend; each year's Papers follow 'sortPapers', including stable ties.
+groupPapersByYear :: [Paper] -> [PaperYear]
+groupPapersByYear ps =
+    [(year p, p:rest) | p:rest <- groupBy sameYear (sortPapers ps)]
+  where
+    year = fromMaybe "" . lookup "year"
+    sameYear p q = year p == year q

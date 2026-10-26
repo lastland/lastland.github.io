@@ -1,0 +1,31 @@
+# Publication facts and resource links come from publications.bib.
+- title: Verification of existing software
+  summary: >-
+    Specifications and machine-checked verification for existing Haskell and C software.
+  works:
+    # Evidence: https://api.crossref.org/works/10.1017/S0956796820000283
+    - citekey: ready-set-verify-journal
+      summary: >-
+        hs-to-coq translates portions of the Haskell containers library into Coq for verification.
+    # Evidence: https://arxiv.org/abs/1811.11911
+    - citekey: itree-server
+      summary: >-
+        Interaction trees connect specification, verification, and testing of a networked C server.
+
+- title: Semantics and cost analysis of functional programs
+  summary: >-
+    Semantic models for reasoning about the cost of lazy functional programs.
+  works:
+    # Evidence: https://arxiv.org/abs/2406.14787
+    - citekey: demand
+      summary: >-
+        Bidirectional demand semantics supports mechanized reasoning about the cost of lazy functional programs.
+
+- title: Programming abstractions and mechanized reasoning
+  summary: >-
+    Models of effectful computation and their embeddings in proof assistants.
+  works:
+    # Evidence: https://arxiv.org/abs/2207.05227
+    - citekey: tlon
+      summary: >-
+        Composable program adverbs and Tlön embeddings model patterns of effectful computation in proof assistants.

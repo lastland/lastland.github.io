@@ -1,4 +1,4 @@
--- Tests exercise the Publications, Talks, Courses, Posts, and Prose modules
+-- Tests exercise the Publications, Research, Talks, Courses, Posts, and Prose modules
 -- through their interfaces: bib/YAML/AST/front matter in, display-ready
 -- values out. No Hakyll, no rebuild, no browser.
 {-# LANGUAGE OverloadedStrings #-}
@@ -7,7 +7,7 @@ module Main (main) where
 import           Test.Tasty
 import           Test.Tasty.HUnit
 import           Data.Either (isRight, isLeft)
-import           Data.List (isInfixOf, sortOn)
+import           Data.List (find, isInfixOf, sortOn)
 import           Data.Time.Calendar (fromGregorian)
 import qualified Data.Aeson as Aeson
 import qualified Data.Aeson.Key as AKey
@@ -22,6 +22,7 @@ import           Courses
 import           Posts
 import           Publications
 import           Prose
+import           Research
 import           Talks
 
 entry :: String -> [(String, String)] -> BibEntry.T
@@ -35,8 +36,12 @@ main :: IO ()
 main = defaultMain $ testGroup "site"
     [ testGroup "Publications"
         [ venueTests, authorTests, decodeTests, monthTests
-        , classifyTests, buttonTests, sortTests, pipelineTests
+        , classifyTests, buttonTests, sortTests, pipelineTests, identityTests
+        , authorHtmlTests, titleAttrTests, paperYearTests
         ]
+    , testGroup "Research"
+        [ researchSelectionTests, researchIntegrityTests, researchValidationTests
+        , researchPipelineTests ]
     , testGroup "Talks"
         [ talkGroupingTests, talkDisplayTests, talkPipelineTests ]
     , testGroup "Courses"
@@ -185,6 +190,240 @@ pipelineTests = testGroup "parsePublications"
                 assertBool "published years non-increasing" (and (zipWith (>=) years (drop 1 years)))
     ]
   where unquote c = if c == '\'' then ' ' else c
+
+-- New publication behaviors are exercised through the parsed, display-ready
+-- data, rather than the BibTeX normalization helpers.
+bibPaper :: String -> [(String, String)] -> String
+bibPaper key fs = unlines $
+    ["@misc{" ++ key ++ ","]
+    ++ ["  " ++ k ++ " = {" ++ v ++ "}," | (k, v) <- fs]
+    ++ ["}"]
+
+identityTests :: TestTree
+identityTests = testGroup "stable publication IDs"
+    [ testCase "citekey identifies published papers and drafts without using their titles" $
+        case parsePublications
+            (bibPaper "published-key" [("title", "Shared title"), ("venue", "Journal")]
+             ++ bibPaper "draft-key" [("title", "Shared title"), ("draft", "true")]) of
+            Left err -> assertFailure err
+            Right ps -> do
+                map (lookup "citekey") (published ps) @?= [Just "published-key"]
+                map (lookup "citekey") (drafts ps) @?= [Just "draft-key"]
+    ]
+
+authorHtmlTests :: TestTree
+authorHtmlTests = testGroup "author HTML"
+    [ testCase "only exact normalized Yao Li gets emphasis, preserving plain authors and order" $
+        mapM_ checkName ["Yao Li", "Li, Yao", "Yao Li 0004", "Li 0004, Yao"]
+    , testCase "author HTML escapes text while retaining accents and every author" $
+        case parsePublications (bibPaper "escaped-authors"
+            [ ("venue", "Journal")
+            , ("author", "Wolf Honor{\\'{e}} and O'Neil, Zoë and A&B <Team> \"quoted\" and Yao Li")
+            ]) of
+            Left err -> assertFailure err
+            Right ps -> do
+                map (lookup "authors") (published ps)
+                    @?= [Just "Wolf Honoré, Zoë O'Neil, A&B <Team> \"quoted\", Yao Li"]
+                map (lookup "authorshtml") (published ps)
+                    @?= [Just "Wolf Honoré, Zoë O&#39;Neil, A&amp;B &lt;Team&gt; &quot;quoted&quot;, <b>Yao Li</b>"]
+    ]
+  where
+    checkName name = case parsePublications (bibPaper "authors"
+        [ ("venue", "Journal")
+        , ("author", "Yishuai Li and " ++ name ++ " and Li{-}yao Xia and Yao Liang and Yao Li Jr.")
+        ]) of
+        Left err -> assertFailure err
+        Right ps -> do
+            map (lookup "authors") (published ps)
+                @?= [Just "Yishuai Li, Yao Li, Li-yao Xia, Yao Liang, Yao Li Jr."]
+            map (lookup "authorshtml") (published ps)
+                @?= [Just "Yishuai Li, <b>Yao Li</b>, Li-yao Xia, Yao Liang, Yao Li Jr."]
+
+titleAttrTests :: TestTree
+titleAttrTests = testGroup "title attributes"
+    [ testCase "titleattr escapes quoted titles, including the real thesis, without changing title" $ do
+        raw <- readFile "publications.bib"
+        case parsePublications (raw ++ bibPaper "html-title"
+            [ ("venue", "Journal")
+            , ("title", "Tlön's \"quoted\" title & <tag>")
+            ]) of
+            Left err -> assertFailure err
+            Right ps -> do
+                let value key field = find ((== Just key) . lookup "citekey") (published ps)
+                                      >>= lookup field
+                value "thesis" "title"
+                    @?= Just "Mechanized Reasoning about \"how\" Using Functional Programs and Embeddings"
+                value "thesis" "titleattr"
+                    @?= Just "Mechanized Reasoning about &quot;how&quot; Using Functional Programs and Embeddings"
+                value "html-title" "title" @?= Just "Tlön's \"quoted\" title & <tag>"
+                value "html-title" "titleattr"
+                    @?= Just "Tlön&#39;s &quot;quoted&quot; title &amp; &lt;tag&gt;"
+    ]
+
+paperYearTests :: TestTree
+paperYearTests = testGroup "year grouping"
+    [ testCase "years and months descend, with stable ties and missing months last" $
+        case parsePublications (concat
+            [ paper "old-early" "2020" [("month", "3")]
+            , paper "new" "2026" [("month", "1")]
+            , paper "old-late" "2020" [("month", "11")]
+            , paper "old-no-month" "2020" []
+            , paper "old-tie" "2020" [("month", "11")]
+            ]) of
+            Left err -> assertFailure err
+            Right ps -> do
+                let input = reverse (published ps)
+                map (fmap (map (lookup "citekey"))) (groupPapersByYear input)
+                    @?= [ ("2026", [Just "new"])
+                        , ("2020", [Just "old-tie", Just "old-late", Just "old-early", Just "old-no-month"])
+                        ]
+                groupPapersByYear [] @?= []
+    ]
+  where
+    paper key year fs = bibPaper key ([("venue", "Journal"), ("year", year)] ++ fs)
+
+--------------------------------------------------------------------------------
+-- Research
+
+researchPaper :: String -> Paper
+researchPaper key =
+    [ ("citekey", key), ("title", "Title from bibliography")
+    , ("authors", "All Authors"), ("authorshtml", "All Authors")
+    , ("titleattr", "Title from bibliography"), ("year", "2026")
+    , ("venue", "Journal"), ("primaryurl", "https://example.org/" ++ key)
+    ]
+
+researchPublications :: Publications
+researchPublications = Publications
+    (map researchPaper ["newer", "middle", "older"])
+    [researchPaper "draft-only"]
+
+selectionYaml :: String -> String -> String
+selectionYaml key summary = unlines
+    [ "- title: Theme"
+    , "  summary: Theme description."
+    , "  works:"
+    , "    - citekey: " ++ key
+    , "      summary: " ++ summary
+    ]
+
+researchSelectionTests :: TestTree
+researchSelectionTests = testGroup "selection by stable ID"
+    [ testCase "theme and work order follow YAML, adding only summaries to bibliography Papers" $ do
+        let yaml = unlines
+              [ "- title: Z theme"
+              , "  summary: First theme description."
+              , "  works:"
+              , "    - citekey: older"
+              , "      summary: Older work summary."
+              , "    - citekey: newer"
+              , "      summary: Newer work summary."
+              , "- title: A theme"
+              , "  summary: Second theme description."
+              , "  works:"
+              , "    - citekey: middle"
+              , "      summary: Middle work summary."
+              ]
+        parseResearch yaml researchPublications @?= Right
+            [ ResearchTheme "Z theme" "First theme description."
+                [ ("summary", "Older work summary.") : researchPaper "older"
+                , ("summary", "Newer work summary.") : researchPaper "newer"
+                ]
+            , ResearchTheme "A theme" "Second theme description."
+                [("summary", "Middle work summary.") : researchPaper "middle"]
+            ]
+    ]
+
+researchIntegrityTests :: TestTree
+researchIntegrityTests = testGroup "selection integrity"
+    [ testCase "unknown and draft-only cite keys fail naming the key and selection file" $
+        mapM_ checkUnknown ["missing-work", "draft-only"]
+    , testCase "duplicate selections fail within and across themes, naming the key" $ do
+        let first = selectionYaml "newer" "Work summary."
+            withinTheme = first ++ unlines
+                [ "    - citekey: newer", "      summary: Repeated work." ]
+            acrossThemes = first ++ selectionYaml "newer" "Repeated work."
+        mapM_ checkDuplicate [withinTheme, acrossThemes]
+    , testCase "an ambiguous bibliography cite key fails instead of choosing one Paper" $
+        case parsePublications
+            (bibPaper "ambiguous-key" [("title", "First paper"), ("venue", "Journal")]
+             ++ bibPaper "ambiguous-key" [("title", "Second paper"), ("venue", "Journal")]) of
+            Left err -> assertFailure err
+            Right ps -> case parseResearch (selectionYaml "ambiguous-key" "Work summary.") ps of
+                Left msg -> do
+                    assertBool "names the ambiguous key" ("ambiguous-key" `isInfixOf` msg)
+                    assertBool "identifies the bibliography" ("publications.bib" `isInfixOf` msg)
+                    assertBool "identifies ambiguity" ("ambiguous publications.bib" `isInfixOf` msg)
+                Right _ -> assertFailure "expected Left"
+    ]
+  where
+    checkUnknown key =
+        case parseResearch (selectionYaml key "Work summary.") researchPublications of
+            Left msg -> do
+                assertBool "names the key" (key `isInfixOf` msg)
+                assertBool "names the selection file" ("research/selected.yaml" `isInfixOf` msg)
+            Right _ -> assertFailure "expected Left"
+    checkDuplicate yaml = case parseResearch yaml researchPublications of
+        Left msg -> do
+            assertBool "names the duplicate key" ("newer" `isInfixOf` msg)
+            assertBool "identifies a duplicate selection" ("duplicate" `isInfixOf` msg)
+        Right _ -> assertFailure "expected Left"
+
+researchValidationTests :: TestTree
+researchValidationTests = testGroup "YAML validation"
+    [ testCase "citekey must be a non-empty string without whitespace" $
+        mapM_ checkKey ["\"\"", "\"   \"", "\"new er\"", "[]", "{}", "null", "42", "true"]
+    , testCase "theme and work summaries must be non-empty strings" $ do
+        let invalid = ["\"\"", "\"   \"", "[]", "{}", "null", "42", "true"]
+            themeYaml summary = unlines
+                [ "- title: Theme", "  summary: " ++ summary
+                , "  works: [{citekey: newer, summary: Work summary.}]"
+                ]
+        mapM_ (\value -> mapM_ checkSummary
+            [selectionYaml "newer" value, themeYaml value]) invalid
+        mapM_ checkSummary
+            [ "- title: Theme\n  summary: Theme description.\n  works: [{citekey: newer}]\n"
+            , "- title: Theme\n  works: [{citekey: newer, summary: Work summary.}]\n"
+            ]
+    ]
+  where
+    checkKey value =
+        case parseResearch (selectionYaml value "Work summary.") researchPublications of
+            Left msg -> do
+                assertBool "identifies a parse error" ("parse error" `isInfixOf` msg)
+                assertBool "names citekey" ("citekey" `isInfixOf` msg)
+            Right _ -> assertFailure ("accepted invalid citekey: " ++ value)
+    checkSummary yaml = case parseResearch yaml researchPublications of
+        Left msg -> assertBool "names summary" ("summary" `isInfixOf` msg)
+        Right _ -> assertFailure "accepted an invalid or empty summary"
+
+researchPipelineTests :: TestTree
+researchPipelineTests = testGroup "parseResearch on the real selected.yaml"
+    [ testCase "the approved themes resolve four published Papers without duplicating bibliography facts" $ do
+        bib <- readFile "publications.bib"
+        yaml <- readFile "research/selected.yaml"
+        case parsePublications bib of
+            Left err -> assertFailure err
+            Right ps -> case parseResearch yaml ps of
+                Left err -> assertFailure err
+                Right themes -> do
+                    map themeTitle themes @?=
+                        [ "Verification of existing software"
+                        , "Semantics and cost analysis of functional programs"
+                        , "Programming abstractions and mechanized reasoning"
+                        ]
+                    map (map (lookup "citekey") . themeWorks) themes @?=
+                        [ [Just "ready-set-verify-journal", Just "itree-server"]
+                        , [Just "demand"]
+                        , [Just "tlon"]
+                        ]
+                    mapM_ (checkSource ps) (concatMap themeWorks themes)
+    ]
+  where
+    checkSource ps paper =
+        case find ((== lookup "citekey" paper) . lookup "citekey") (published ps) of
+            Nothing -> assertFailure "selected Paper has no published source"
+            Just source -> filter ((/= "summary") . fst) paper @?= source
 
 --------------------------------------------------------------------------------
 -- Talks

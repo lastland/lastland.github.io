@@ -1,21 +1,33 @@
 <div class="d-flex align-items-center mb-4">
-    <h2 class="section-header mb-0 me-3">$pubsheading$</h2>
+    $if(publicationsnav)$<h1 class="section-header mb-0 me-3">$pubsheading$</h1>$else$<h2 class="section-header mb-0 me-3">$pubsheading$</h2>$endif$
     <div class="flex-grow-1 border-bottom"></div>
 </div>
 
-<ol class="pub-list" role="list">
-    $for(published)$
-    $partial("templates/pub-entry.html")$
-    $endfor$
-</ol>
+<nav class="pub-years" aria-label="Publication years">
+    $for(publishedyears)$<a href="#publications-$year$">$year$</a>$endfor$
+    <a href="#drafts">Drafts</a>
+</nav>
+
+$if(publicationsnav)$<h2 class="pub-section-label">Published work</h2>$endif$
+$for(publishedyears)$
+<div class="pub-year-group" id="publications-$year$">
+    <h3 class="pub-year-heading">$year$</h3>
+    <ol class="pub-list" role="list">
+        $for(papers)$$partial("templates/pub-entry.html")$$endfor$
+    </ol>
+</div>
+$endfor$
 
 <div class="d-flex align-items-center mb-4 mt-5">
-    <h2 class="section-header mb-0 me-3">Drafts</h2>
+    <h2 class="section-header mb-0 me-3" id="drafts">Drafts</h2>
     <div class="flex-grow-1 border-bottom"></div>
 </div>
 
-<ol class="pub-list" role="list">
-    $for(drafts)$
-    $partial("templates/pub-entry.html")$
-    $endfor$
-</ol>
+$for(draftyears)$
+<div class="pub-year-group" id="drafts-$year$">
+    <h3 class="pub-year-heading">$year$</h3>
+    <ol class="pub-list" role="list">
+        $for(papers)$$partial("templates/pub-entry.html")$$endfor$
+    </ol>
+</div>
+$endfor$

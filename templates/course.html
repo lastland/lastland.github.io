@@ -1,22 +1,22 @@
 <article class="course-detail">
+    <a class="back-link" href="/index.html#teaching">Back to Teaching</a>
+
     <header class="course-detail-header">
-        <div class="course-detail-head-row">
-            <h1 class="course-detail-title">$title$</h1>
-            <span class="chip"><svg class="icon" aria-hidden="true"><use href="/images/icons.svg#calendar3"/></svg> $term$</span>
-        </div>
+        <h1 class="course-detail-title">$title$</h1>
+        <p>Offered: $term$</p>
     </header>
+
+    <div class="course-detail-body">
+        $body$
+    </div>
 
     $if(image)$
     <figure class="course-detail-figure">
-        <img src="/images/$image$" alt="$caption$">
+        <img src="/images/$image$" alt="" width="$image-width$" height="$image-height$" loading="lazy" decoding="async">
         <figcaption>
             $caption$ <br>
-            <small>(Image source: <a href="$source$" target="_blank" rel="noopener noreferrer">$source$</a>)</small>
+            <small>(Image source: <a href="$source$" target="_blank" rel="noopener noreferrer">$image-credit$</a>)</small>
         </figcaption>
     </figure>
     $endif$
-
-    <section class="course-detail-body">
-        $body$
-    </section>
 </article>

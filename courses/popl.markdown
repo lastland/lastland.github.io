@@ -3,10 +3,11 @@ title: "CS 358: Principles of Programming Languages"
 terms:
   - "Spring, 2025"
   - "Spring, 2026"
+summary: "Explore programming language syntax and semantics, compilers and interpreters, programming paradigms, type systems, and the foundations of program correctness."
 show: true
 ---
 
-### Course Description
+## Course Description
 
 Syntax and semantics. Compilers and interpreters. Programs as data. Regular
 expressions and context free grammars. Programming paradigms, including

@@ -2,19 +2,26 @@
 title: Blog
 ---
 
-<section class="py-4">
+<section class="page-section blog-index">
     <div class="d-flex align-items-center mb-4">
-        <h2 class="section-header mb-0 me-3">Blog</h2>
+        <h1 class="section-header mb-0 me-3">Blog</h1>
         <div class="flex-grow-1 border-bottom"></div>
     </div>
 
+    $if(hasposts)$
     <div class="post-list" role="list">
         $for(posts)$
         <article class="post-list-item" role="listitem">
-            <h3 class="post-list-title"><a href="$url$">$title$</a></h3>
+            <h2 class="post-list-title"><a href="$url$">$title$</a></h2>
             <p class="post-list-meta"><time datetime="$isodate$">$date$</time></p>
             <p class="post-list-description">$description$</p>
         </article>
         $endfor$
     </div>
+    $else$
+    <div class="empty-state">
+        <p>There are no published blog posts here yet.</p>
+        <p><a class="text-link" href="/index.html#research">Explore my research</a> or <a href="/index.html">return to the homepage</a>.</p>
+    </div>
+    $endif$
 </section>
