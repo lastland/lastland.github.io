@@ -11,7 +11,7 @@ One entry in `publications.bib`, normalized into a display-ready assoc-list by
 the Publications module. Every field a template sees is already decoded and
 decided — templates only test presence.
 Its `citekey` is the bibliography key, not a title-derived slug. `authorshtml`
-escapes author names and wraps only the exact normalized name `Yao Li` in `<b>`;
+escapes the normalized author list for HTML;
 `titleattr` escapes the title for quoted HTML attributes. Plain `authors` and
 `title` remain available.
 _Avoid_: post, article, entry

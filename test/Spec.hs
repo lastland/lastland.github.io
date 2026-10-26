@@ -213,7 +213,7 @@ identityTests = testGroup "stable publication IDs"
 
 authorHtmlTests :: TestTree
 authorHtmlTests = testGroup "author HTML"
-    [ testCase "only exact normalized Yao Li gets emphasis, preserving plain authors and order" $
+    [ testCase "all authors render without emphasis, preserving normalization and order" $
         mapM_ checkName ["Yao Li", "Li, Yao", "Yao Li 0004", "Li 0004, Yao"]
     , testCase "author HTML escapes text while retaining accents and every author" $
         case parsePublications (bibPaper "escaped-authors"
@@ -225,7 +225,7 @@ authorHtmlTests = testGroup "author HTML"
                 map (lookup "authors") (published ps)
                     @?= [Just "Wolf Honoré, Zoë O'Neil, A&B <Team> \"quoted\", Yao Li"]
                 map (lookup "authorshtml") (published ps)
-                    @?= [Just "Wolf Honoré, Zoë O&#39;Neil, A&amp;B &lt;Team&gt; &quot;quoted&quot;, <b>Yao Li</b>"]
+                    @?= [Just "Wolf Honoré, Zoë O&#39;Neil, A&amp;B &lt;Team&gt; &quot;quoted&quot;, Yao Li"]
     ]
   where
     checkName name = case parsePublications (bibPaper "authors"
@@ -237,7 +237,7 @@ authorHtmlTests = testGroup "author HTML"
             map (lookup "authors") (published ps)
                 @?= [Just "Yishuai Li, Yao Li, Li-yao Xia, Yao Liang, Yao Li Jr."]
             map (lookup "authorshtml") (published ps)
-                @?= [Just "Yishuai Li, <b>Yao Li</b>, Li-yao Xia, Yao Liang, Yao Li Jr."]
+                @?= [Just "Yishuai Li, Yao Li, Li-yao Xia, Yao Liang, Yao Li Jr."]
 
 titleAttrTests :: TestTree
 titleAttrTests = testGroup "title attributes"

@@ -126,10 +126,7 @@ normalizedAuthors raw =
   $ BibParse.splitAuthorList raw
 
 formatAuthorsHtml :: String -> String
-formatAuthorsHtml = intercalate ", " . map emphasize . normalizedAuthors
-  where
-    emphasize "Yao Li" = "<b>Yao Li</b>"
-    emphasize name = escapeHtml name
+formatAuthorsHtml = escapeHtml . formatAuthors
 
 -- Escape plain text once for HTML text or a quoted attribute. Unicode stays
 -- intact; markup is introduced only by the caller, after escaping.

@@ -1768,11 +1768,6 @@ a.pub-title-link {
     margin: 0 0 var(--space-3);
 }
 
-.pub-authors b {
-    color: var(--text);
-    font-weight: 700;
-}
-
 .pub-entry .pub-title,
 .pub-entry .pub-authors {
     margin-bottom: var(--space-1);
