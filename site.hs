@@ -1,8 +1,8 @@
 --------------------------------------------------------------------------------
 {-# LANGUAGE OverloadedStrings #-}
-import           Control.Monad (filterM, (>=>))
+import           Control.Monad (filterM)
 import           Courses
-import           Data.List (sortOn)
+import           Data.List (isPrefixOf, sortOn)
 import           Data.Ord (Down (..))
 import           Data.String (fromString)
 import           Hakyll
@@ -10,6 +10,7 @@ import qualified Hakyll.Alectryon as Alectryon
 import           Posts
 import           Publications
 import           Prose
+import           Research
 import           Skylighting (SyntaxMap)
 import           System.FilePath ((</>))
 import           Talks
@@ -33,6 +34,28 @@ navLinkPrefix = field "navLinkPrefix" $ \item -> do
     isIndex <- isIndexPage item
     return $ if isIndex then "" else "/index.html"
 
+-- Read dependencies before testing field presence: Hakyll discards dependencies
+-- collected by a field that returns noResult. This also rebuilds navigation
+-- when the first published post is added or an existing draft is promoted.
+-- Read metadata, never compiled post pages, to avoid a self-dependency.
+loadNavContext :: Compiler (Context String)
+loadNavContext = do
+    identifiers <- getMatches "posts/*"
+    metas <- mapM loadPostMeta identifiers
+    return $ navLinkPrefix
+        <> field "hasposts" (const $
+            if all postDraft metas
+                then noResult "no published posts"
+                else return "true")
+        <> locationField "teachingnav" ("courses/" `isPrefixOf`)
+        <> locationField "publicationsnav" (== "publication.html")
+        <> locationField "blognav" (\path -> path == "blog.html" || "posts/" `isPrefixOf` path)
+  where
+    locationField key matches = field key $ \item ->
+        if matches (toFilePath (itemIdentifier item))
+            then return "true"
+            else noResult ("not in " ++ key)
+
 --------------------------------------------------------------------------------
 -- Publications: all bib semantics (parsing, decoding, venue derivation, the
 -- published/draft partition, ordering, button visibility) live in the
@@ -46,9 +69,8 @@ loadPublications = do
     raw <- loadBody "publications.bib" :: Compiler String
     either error return (parsePublications raw)
 
-loadPublished, loadDrafts :: Compiler [Item Paper]
-loadPublished = mapM makeItem . published =<< loadPublications
-loadDrafts    = mapM makeItem . drafts    =<< loadPublications
+loadPaperYears :: (Publications -> [Paper]) -> Compiler [Item PaperYear]
+loadPaperYears select = mapM makeItem . groupPapersByYear . select =<< loadPublications
 
 -- A field per template key. Using field + noResult means $if(k)$ tests field
 -- PRESENCE: optional/boolean keys are simply absent from the assoc-list when
@@ -57,12 +79,30 @@ paperContext :: Context Paper
 paperContext = mconcat [ lookupField k | k <- paperKeys ]
   where
     paperKeys =
-      [ "title", "authors", "venue", "metayear", "year"
+      [ "citekey", "title", "titleattr", "authors", "authorshtml", "summary"
+      , "venue", "metayear", "year"
       , "link", "preprint", "artifact", "talk", "award"
       , "openaccess", "draft", "submitted", "primaryurl" ]
     lookupField k = field k $ \item ->
         maybe (noResult ("Paper has no field " ++ k)) return
               (lookup k (itemBody item))
+
+paperYearContext :: Context PaperYear
+paperYearContext =
+    field "year" (return . fst . itemBody)
+    <> listFieldWith "papers" paperContext (mapM makeItem . snd . itemBody)
+
+loadResearch :: Compiler [Item ResearchTheme]
+loadResearch = do
+    raw <- loadBody "research/selected.yaml"
+    publications <- loadPublications
+    either error (mapM makeItem) (parseResearch raw publications)
+
+researchContext :: Context ResearchTheme
+researchContext =
+    field "title" (return . themeTitle . itemBody)
+    <> field "summary" (return . themeSummary . itemBody)
+    <> listFieldWith "works" paperContext (mapM makeItem . themeWorks . itemBody)
 
 
 --------------------------------------------------------------------------------
@@ -234,10 +274,11 @@ postCtx = postContext
 -- Wrap a rendered post body in the post and default templates and relativize
 -- URLs. Shared by the standard and Alectryon post-page compilers.
 wrapPostPage :: Item String -> Compiler (Item String)
-wrapPostPage =
-    loadAndApplyTemplate "templates/post.html" postCtx
-    >=> loadAndApplyTemplate "templates/default.html" (postCtx <> navLinkPrefix)
-    >=> relativizeUrls
+wrapPostPage item = do
+    navigation <- loadNavContext
+    loadAndApplyTemplate "templates/post.html" postCtx item
+        >>= loadAndApplyTemplate "templates/default.html" (postCtx <> navigation)
+        >>= relativizeUrls
 
 -- A post page compiler. Posts without an "alectryon" front-matter field follow
 -- the standard pipeline (skylighting Coq highlighting). Posts WITH the field —
@@ -340,14 +381,18 @@ main = do
         -- not routed; loadTalkYears parses it. Editing it rebuilds index.html.
         match "talks.yaml" $ compile getResourceString
 
+        match "research/selected.yaml" $ compile getResourceString
+
         match "courses/*" $ do
             route $ setExtension "html"
             -- boldToB: this site's prose bold means attention, not importance.
-            compile $ pandocCompilerWithTransform
-                          defaultHakyllReaderOptions defaultHakyllWriterOptions boldToB
-                >>= loadAndApplyTemplate "templates/course.html"  (courseContext <> defaultContext)
-                >>= loadAndApplyTemplate "templates/default.html" (navLinkPrefix <> defaultContext)
-                >>= relativizeUrls
+            compile $ do
+                navigation <- loadNavContext
+                pandocCompilerWithTransform
+                    defaultHakyllReaderOptions defaultHakyllWriterOptions boldToB
+                    >>= loadAndApplyTemplate "templates/course.html"  (courseContext <> defaultContext)
+                    >>= loadAndApplyTemplate "templates/default.html" (navigation <> defaultContext)
+                    >>= relativizeUrls
 
         match "posts/*" $ do
             route $ setExtension "html"
@@ -364,6 +409,7 @@ main = do
                 renderPage $
                     listField "courses" (courseContext <> defaultContext) (return courses)
                     <> listField "talkyears" talkYearContext loadTalkYears
+                    <> listField "researchthemes" researchContext loadResearch
                     <> pubsContext
 
         match "publication.html" $ do
@@ -376,7 +422,6 @@ main = do
                 posts <- sortPosts =<< publishedPosts =<< loadAll "posts/*"
                 renderPage $
                     listField "posts" postCtx (return posts)
-                    <> navLinkPrefix
                     <> postCtx
 
         -- create, not match: feed.xml has no source file on disk.
@@ -414,19 +459,19 @@ main = do
 
         match "templates/*" $ compile templateBodyCompiler
 
--- Shared by index.html and publication.html: both render the published and
--- drafts lists (via templates/pub-sections.html) plus the base page fields.
+-- Shared by index.html and publication.html: published and draft Papers grouped
+-- by year (via templates/pub-sections.html).
 pubsContext :: Context String
 pubsContext =
-    listField "published" paperContext loadPublished
-    <> listField "drafts" paperContext loadDrafts
-    <> navLinkPrefix
-    <> defaultContext
+    listField "publishedyears" paperYearContext (loadPaperYears published)
+    <> listField "draftyears" paperYearContext (loadPaperYears drafts)
 
 -- Compile a top-level page: the page body is itself a template, then it is
 -- wrapped in default.html.
 renderPage :: Context String -> Compiler (Item String)
-renderPage ctx =
+renderPage context = do
+    navigation <- loadNavContext
+    let ctx = context <> navigation <> defaultContext
     getResourceBody
         >>= applyAsTemplate ctx
         >>= loadAndApplyTemplate "templates/default.html" ctx

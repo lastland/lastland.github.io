@@ -2,6 +2,7 @@
 title: "CS 410/510 TOP: Advanced Topics in Program Verification"
 terms:
   - "Spring, 2024"
+summary: "Explore classical and modern approaches to program verification."
 show: true
 ---
 

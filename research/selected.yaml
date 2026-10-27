@@ -1,0 +1,45 @@
+# Publication facts and resource links come from publications.bib.
+- title: Building and verifying reliable software systems
+  summary: >-
+    I develop programming abstractions for coordinating distributed programs and
+    techniques for verifying existing software. This includes library-level
+    choreographic programming, interaction-tree specifications, and proof-guided
+    simplification.
+  works:
+    # Evidence: https://doi.org/10.1145/3759164.3759352
+    - citekey: freer-arrow
+      summary: >-
+        Freer arrows support static analysis of computations in Haskell,
+        with choreographic programming as a case study.
+    # Evidence: https://doi.org/10.4230/LIPIcs.ITP.2026.16
+    - citekey: lvl-itrees
+      summary: >-
+        Proof-guided local-variable lifting produces simplified interaction-tree
+        programs and equivalence proofs together.
+
+- title: Mechanized cost analysis of lazy programs
+  summary: >-
+    I develop semantic models and mechanized proofs for the cost of lazy
+    evaluation, including amortized analysis of persistent data structures.
+  works:
+    # Evidence: https://arxiv.org/abs/2406.14787
+    - citekey: demand
+      summary: >-
+        Bidirectional demand semantics supports mechanized cost analysis of lazy
+        programs, including proofs about amortization and persistent data structures.
+    # Evidence: https://doi.org/10.1007/978-3-032-22720-1_17
+    - citekey: memorist
+      summary: >-
+        Deterministic memorist semantics records fine-grained cost and usage
+        information through a monadic interface.
+
+- title: AI-assisted verification and reliable generated code
+  summary: >-
+    I study how large language models can assist proof development, and how formal
+    verification and executable checks can assess the reliability of generated code.
+  works:
+    # Evidence: https://doi.org/10.1145/3759425.3763391
+    - citekey: llm-fm
+      summary: >-
+        A case study examines LLM proof generation in hs-to-coq and Verdi,
+        including the effects of dependencies and source-file context.

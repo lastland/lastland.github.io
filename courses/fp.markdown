@@ -5,9 +5,13 @@ terms:
   - "Winter, 2024"
   - "Fall, 2024"
   - "Fall, 2025"
+summary: "Learn functional programming in Haskell to write clear, modular code."
 image: "magic.jpg"
+image-width: 1280
+image-height: 720
 caption: "Are you ready to embark on a magical journey that will forever transform your view of programming?"
 source: "https://happygamer.com/tashas-cauldron-of-everything-dampds-newest-rules-expansion-adds-a-slew-of-magic-items-pt-16-98276/"
+image-credit: "HappyGamer article"
 show: true
 ---
 
