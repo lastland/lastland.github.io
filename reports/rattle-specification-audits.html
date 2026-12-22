@@ -678,9 +678,10 @@
                 <figcaption>
                     <h2>What Rattle proves and what it assumes</h2>
                     <p>
-                      The program and its contract are both inputs to verification. A program proof establishes that
-                      the program satisfies the contract. Whether the contract says enough is a separate question.
-                      The same AnTT kernel checks program proofs and the backend refinement proof. Every verdict rests on Rattle’s
+                      A program proof establishes that the program, as lowered to MIR, satisfies its formal contract.
+                      An auditor can examine the contract alone to ask whether it allows zero, one, or several results
+                      for a given input. The same AnTT kernel checks program proofs and the backend refinement proof.
+                      Every verdict rests on Rattle’s
                       <a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/THREAT_MODEL_DETAILS.md#what-is-trusted">trust assumptions</a>:
                       the kernel is sound, the elaborator and AnTT interface (the <a href="#term-facade">façade</a>)
                       are correct, and every listed axiom holds. Readers must still judge whether the theorem statements
@@ -818,82 +819,227 @@
                     </div>
                 </dl>
             </details>
-            <details>
-                <summary>Failure-mode taxonomy</summary>
+            <details id="subjects">
+                <summary>Audits by subject</summary>
+                <dl>
+                    <div id="subject-language">
+                        <dt>Language specification</dt>
+                        <dd>
+                          <a href="#search">Parser refusals</a> · <a href="#ephyra">Ephyra</a> ·
+                          <a href="#roundtrip">Grammar round trips</a> · <a href="#specgap">SpecGap</a> ·
+                          <a href="#parserfollow">Grammar repairs</a>
+                        </dd>
+                    </div>
+                    <div id="subject-programs">
+                        <dt>Program specifications</dt>
+                        <dd>
+                          <a href="#couplet">Couplet on <code>equal_bytes</code></a> · <a href="#family">Six more zlib helpers</a> ·
+                          <a href="#modulo">Match thresholds</a> · <a href="#social">Survivor classification</a> ·
+                          <a href="#survey">127-crate survey</a> · <a href="#clause">Clause mutation</a> ·
+                          <a href="#cover">Resolver fields</a> · <a href="#alloc">Vector allocations</a> ·
+                          <a href="#max">Restated conditionals and twins</a> · <a href="#witness">Weakening <code>max</code></a> ·
+                          <a href="#ray">Rendering theorems</a> · <a href="#decoder">Decoder errors</a> ·
+                          <a href="#variants">Cross-crate contracts</a> · <a href="#negative">Excluded I/O traces</a>
+                        </dd>
+                    </div>
+                    <div id="subject-elaboration">
+                        <dt>Specification elaboration</dt>
+                        <dd>
+                          <a href="#bindings">Façade checks</a> · <a href="#negative">Generated claims and binders</a>
+                        </dd>
+                    </div>
+                    <div id="subject-abstraction">
+                        <dt>Specification abstraction</dt>
+                        <dd><a href="#abstraction">What equality hides about runtime state</a></dd>
+                    </div>
+                    <div id="subject-guarantees">
+                        <dt>Verification guarantees</dt>
+                        <dd>
+                          <a href="#guaranteelab">Macro expansion proofs</a> · <a href="#triangle">Triangle area</a> ·
+                          <a href="#variants">Variant controls and resource aborts</a>
+                        </dd>
+                    </div>
+                    <div id="subject-machines">
+                        <dt>Machine models</dt>
+                        <dd>
+                          <a href="#vm">Linux error codes</a> · <a href="#x86audit">x86 model and chip tests</a> ·
+                          <a href="#linuxlimits">Whole-run Linux simulation</a>
+                        </dd>
+                    </div>
+                    <div id="subject-tools">
+                        <dt>Audit methodology and tooling</dt>
+                        <dd>
+                          <a href="#roundtrip">Round-trip test coverage</a> · <a href="#clause">Clause-mutation harness</a> ·
+                          <a href="#guaranteelab">Fault detection in Guarantee Lab</a> · <a href="#symlink">Scoped diffs</a> ·
+                          <a href="#privatechange">Contract exports</a> · <a href="#refinement">Refinement checks</a> ·
+                          <a href="#vacuity">Vacuity checks</a>
+                        </dd>
+                    </div>
+                </dl>
+            </details>
+            <details id="issues">
+                <summary>Issues examined</summary>
                 <dl>
                     <div id="mode-over-rejection">
                         <dt>Over-rejection</dt>
                         <dd>
-                          A specification rules out an intended input or a correct result. For example, Rattle’s formal
-                          grammar rejects a valid character-literal match arm after a harmless attribute.
-                          <span class="refs"><a href="#grammar">§01</a></span>
+                          The grammar rejects intended inputs, such as a <a href="#search">match arm after a hint</a>.
+                          Auditors found more cases through <a href="#ephyra">compiler comparisons</a>,
+                          <a href="#roundtrip">round trips</a>, <a href="#specgap">direct grammar evaluation</a>,
+                          and <a href="#parserfollow">follow-up audits</a>.
                         </dd>
                     </div>
-                    <div id="mode-underspec">
-                        <dt>Underspecification and nonuniqueness</dt>
+                    <div id="mode-over-acceptance">
+                        <dt>Over-acceptance</dt>
                         <dd>
-                          A contract leaves a property unconstrained or allows multiple results for the same input. That
-                          freedom can be intentional, as in a compression heuristic or <a href="#modulo">overshoot past
-                          a threshold</a> (where determinism may still hold modulo a client observation), or can break
-                          callers (<a href="#witness"><code>rattle-witness</code></a>) or contradict documentation.
-                          <span class="refs"><a href="#helpers">§02</a><a href="#mutation">§03</a><a href="#state">§04</a></span>
+                          <a href="#roundtrip">Round trips</a> from valid trees cannot detect a grammar that also
+                          accepts invalid text. Rattle accepts <a href="#parserfollow">raw tabs and newlines in
+                          character and byte literals</a> that <code>rustc</code> rejects. Whether Rattle intended the
+                          same restriction is less clear.
                         </dd>
                     </div>
-                    <div id="mode-vacuity">
-                        <dt>Vacuity and environmental assumptions</dt>
+                    <div id="mode-misparse">
+                        <dt>Incorrect parsing</dt>
                         <dd>
-                          An obligation holds vacuously on runs where its premise fails: contradictory preconditions
-                          exempt every run, while narrower assumptions such as <code>writes_succeed</code> exclude only
-                          failed writes from the theorem. Separately, a program that always aborts on resource limits
-                          escapes its return postcondition, not invariants or ongoing I/O constraints.
-                          <span class="refs"><a href="#mutation">§03</a><a href="#drift">§05</a><a href="#first">§06</a></span>
+                          When the grammar <a href="#parserfollow">misidentifies the end of a local <code>ghost</code>
+                          item</a>, it can accept the input but <a href="#roundtrip">return the wrong syntax tree</a>.
+                          Checking acceptance alone misses this.
                         </dd>
                     </div>
                     <div id="mode-shared">
                         <dt>Shared mistakes</dt>
                         <dd>
-                          A proof of agreement cannot expose a mistake common to the implementation and the
-                          specification. Rattle’s parser and grammar share several such mistakes. The
-                          <a href="#max"><code>max</code> example</a> shows why similar code alone does not
-                          establish an error.
-                          <span class="refs"><a href="#grammar">§01</a></span>
+                          A proof of agreement cannot expose an error that the
+                          <a href="#search">parser and grammar share</a>. The <a href="#max"><code>max</code> check</a>
+                          shows why similar code alone does not establish an error.
+                        </dd>
+                    </div>
+                    <div id="mode-underspec">
+                        <dt>Underspecification and nonuniqueness</dt>
+                        <dd>
+                          A contract may allow several results for the same input.
+                          <a href="#couplet"><code>equal_bytes</code></a> and <a href="#family">six related helpers</a>
+                          allow shorter matches than documented. Some <a href="#social">mutations survive</a>
+                          because the contract deliberately leaves <a href="#survey">compression ratio</a> open.
+                          The <a href="#decoder">zlib decoder contract</a> allows either of two errors on malformed input.
+                        </dd>
+                    </div>
+                    <div id="mode-observation">
+                        <dt>Uniqueness modulo observation</dt>
+                        <dd>
+                          Can two permitted results differ yet agree on what a caller observes? The strengthened
+                          <a href="#modulo"><code>match_about</code> contract</a> allows overshoot but determines the
+                          match length up to the target.
+                        </dd>
+                    </div>
+                    <div id="mode-omissions">
+                        <dt>Omitted guarantees</dt>
+                        <dd>
+                          An invariant may still constrain a <a href="#cover">resolver field</a> that a postcondition
+                          omits. For vectors, the contract gives no bound on <a href="#alloc">cumulative allocation</a>
+                          even when the final capacity is known.
+                        </dd>
+                    </div>
+                    <div id="mode-existence">
+                        <dt>Existence and convergence</dt>
+                        <dd>
+                          At positive tolerance, the <a href="#ray">rendering specification</a> admits an image for
+                          every scene. A separate theorem proves convergence of expected light under additional
+                          assumptions about the scene and pixel.
+                        </dd>
+                    </div>
+                    <div id="mode-scope">
+                        <dt>Proof scope</dt>
+                        <dd>
+                          Safety proofs can leave <a href="#guaranteelab">macro expansion behavior</a> or
+                          <a href="#triangle">numerical accuracy</a> open. For <code>cat</code>,
+                          <a href="#negative">negative lemmas</a> identify specific I/O traces the contract excludes.
+                        </dd>
+                    </div>
+                    <div id="mode-conditional">
+                        <dt>Conditional guarantees</dt>
+                        <dd>
+                          A premise can exclude just some cases. The <a href="#survey"><code>exprc</code> theorem</a>
+                          assumes writes succeed. The <a href="#decoder">decoder’s buffer-size guarantee</a> applies
+                          only to valid streams.
+                        </dd>
+                    </div>
+                    <div id="mode-vacuity">
+                        <dt>Contradictory preconditions and tautologies</dt>
+                        <dd>
+                          If no input satisfies the precondition, even a false postcondition holds vacuously.
+                          A tautological postcondition accepts every result. <a href="#vacuity">Vacuity checks</a>
+                          look for both.
+                        </dd>
+                    </div>
+                    <div id="mode-aborts">
+                        <dt>Resource aborts</dt>
+                        <dd>
+                          The <a href="#variants">solver variant</a> can start but cannot return normally. A resource
+                          abort ends the run without triggering its return postcondition. Invariants and ongoing I/O
+                          obligations still apply.
                         </dd>
                     </div>
                     <div id="mode-binding">
                         <dt>Binding and scoping mismatches</dt>
                         <dd>
-                          Scoping or façade rules bind a name in a clause to a different value than a reader expects.
-                          For example, <code>Some LIMIT</code> can bind a fresh variable instead of matching a constant,
-                          and façade bugs can misbind names in nested lambdas or macro patterns.
-                          <span class="refs"><a href="#state">§04</a><a href="#first">§06</a></span>
+                          Does the generated statement say what the author wrote? <a href="#negative">Anthropic’s
+                          claim checks and binder audits</a> and <a href="#bindings">independent façade tests</a>
+                          examine that translation. In <code>Some LIMIT</code>, a reader may expect a constant where
+                          AnTT binds a fresh variable.
                         </dd>
                     </div>
                     <div id="mode-abstraction">
                         <dt>Coarse specification abstraction</dt>
                         <dd>
-                          An equation such as <code>result ≡ a</code> can leave client-relevant runtime state
-                          unconstrained when Rattle’s specification model hides interior contents or identity (such as
-                          <code>Cell</code>s, <code>Waker</code>s, or C function pointers). That qualifies what even an
-                          exact uniqueness proof guarantees.
-                          <span class="refs"><a href="#helpers">§02</a><a href="#first">§06</a></span>
+                          Even a uniqueness proof establishes only <a href="#abstraction">specification equality</a>.
+                          For example, <code>result ≡ a</code> says nothing about the contents of a <code>Cell</code>.
+                        </dd>
+                    </div>
+                    <div id="mode-overapproximation">
+                        <dt>Model over-approximation</dt>
+                        <dd>
+                          A model may admit extra behaviors. The <a href="#vm">Linux error-code mismatch</a> is
+                          compatible with one-sided simulation because the model also allows the actual Linux result.
                         </dd>
                     </div>
                     <div id="mode-model">
-                        <dt>Machine-model gaps</dt>
+                        <dt>Whole-run simulation failures</dt>
                         <dd>
-                          Program proofs assume x86-64 hardware and Linux match Rattle’s AnTT models. Rare executions
-                          where whole-run simulation fails, untested chip families or modes, and weak model-test suites
-                          sit outside what program proofs can catch.
-                          <span class="refs"><a href="#state">§04</a><a href="#first">§06</a></span>
+                          For some <a href="#linuxlimits">rare Linux executions</a>, no allowed model run matches
+                          the whole execution. No such failure has been demonstrated on a Rattle-generated binary.
+                        </dd>
+                    </div>
+                    <div id="mode-chips">
+                        <dt>Machine-model validation</dt>
+                        <dd>
+                          Which outcomes does the processor model allow, and which distinctions can tests detect?
+                          <a href="#x86audit">x86 rule mutations and chip measurements</a> probe both questions.
+                        </dd>
+                    </div>
+                    <div id="mode-dependence">
+                        <dt>Dependence on contract clauses</dt>
+                        <dd>
+                          <a href="#clause">Deleting a clause</a> tests whether proofs rely on it. In a controlled
+                          experiment, <a href="#witness">weakening <code>max</code></a> broke a client proof without
+                          changing the implementation. Anthropic’s <a href="#variants">cross-crate test</a> expects
+                          a similar failure for <code>best</code>.
+                        </dd>
+                    </div>
+                    <div id="mode-refinement">
+                        <dt>Contract refinement</dt>
+                        <dd>
+                          Does a <a href="#refinement">revised contract</a> still accept every previously valid input
+                          and preserve the guarantees on those inputs?
                         </dd>
                     </div>
                     <div id="mode-blind-spots">
-                        <dt>Diff and test harness blind spots</dt>
+                        <dt>Review and test blind spots</dt>
                         <dd>
-                          Review tools can miss contract changes behind symlinks, external definitions, or private
-                          helpers; disabled build-time proofs without CI can let broken theorems accumulate; and
-                          mutation harnesses can mistake build errors or stale scripts for contract rejections.
-                          <span class="refs"><a href="#grammar">§01</a><a href="#mutation">§03</a><a href="#drift">§05</a></span>
+                          <a href="#symlink">Scoped diffs</a> and <a href="#privatechange">contract exports</a>
+                          can hide changes. <a href="#parserfollow">Skipped proof checks</a> let broken proofs
+                          accumulate. A <a href="#clause">mutation harness</a> can mistake a build error for a proof
+                          rejection, and <a href="#guaranteelab">different test suites</a> can miss different faults.
                         </dd>
                     </div>
                 </dl>
@@ -902,15 +1048,6 @@
             <section id="grammar">
               <div class="scope"><span>01</span> Independent audit · Shipped grammar</div>
               <h2>Bugs shared by the parser and its grammar</h2>
-              <div class="tags">
-                <p>Proof stage <a href="#stage-frontend">Source to MIR</a></p>
-                <p>
-                  Failure modes
-                  <a href="#mode-over-rejection">Over-rejection</a>
-                  <a href="#mode-shared">Shared mistakes</a>
-                  <a href="#mode-blind-spots">Diff and harness blind spots</a>
-                </p>
-              </div>
 
               <article id="search">
                 <h3><a class="anchor" href="#search">Three parser refusals and independent traces</a></h3>
@@ -919,9 +1056,17 @@
                   before <code>'a' =&gt;</code>, <code>trait Shown: spec {}</code>, and a target clause after
                   <code>-&gt; impl Copy</code>. The proof of agreement holds despite all three errors.
                 </p>
+                <dl class="tags">
+                  <div><dt>Subject</dt><dd><a href="#subject-language">Language specification</a></dd></div>
+                  <div><dt>Method</dt><dd>Differential search and tracing</dd></div>
+                  <div>
+                    <dt>Issues</dt>
+                    <dd><a href="#mode-over-rejection">Over-rejection</a> · <a href="#mode-shared">Shared mistakes</a></dd>
+                  </div>
+                </dl>
                 <p class="byline">
-                  <span class="badge">Differential search &amp; trace</span> Modestas Valauskas (modulovalue) · 18–19
-                  Dec · <a href="https://github.com/anthropics/rattle/issues/53">Issue #53</a> ·
+                  Modestas Valauskas (modulovalue) · 18–19 Dec ·
+                  <a href="https://github.com/anthropics/rattle/issues/53">Issue #53</a> ·
                   <a href="https://modulovalue.com/blog/bugs-in-a-verified-parser/">Technical post</a> ·
                   <a href="https://news.ycombinator.com/item?id=50964506">Method on HN</a>
                 </p>
@@ -1026,8 +1171,13 @@
                   proof. Four more affected macro fragment matching, which the proof does not cover, and four lay
                   outside the grammar altogether. Independent tests confirmed two of the six grammar defects.
                 </p>
+                <dl class="tags">
+                  <div><dt>Subject</dt><dd><a href="#subject-language">Language specification</a></dd></div>
+                  <div><dt>Method</dt><dd>Property-based differential testing</dd></div>
+                  <div><dt>Issue</dt><dd><a href="#mode-over-rejection">Over-rejection in files and macro fragments</a></dd></div>
+                </dl>
                 <p class="byline">
-                  <span class="badge">Property-based differential testing</span> Alperen Keleş (alpaylan) · 19–20 Dec ·
+                  Alperen Keleş (alpaylan) · 19–20 Dec ·
                   <a href="https://github.com/datadog-labs/ephyra">Ephyra</a> ·
                   <a href="https://github.com/anthropics/rattle/issues?q=is%3Aissue+author%3Aalpaylan">14 upstream issues</a>
                 </p>
@@ -1215,8 +1365,25 @@
                   2,593 with hints. The failures traced to 11 causes, two previously unreported. The round-trip
                   proof covers a subset of types in a locally patched grammar.
                 </p>
+                <dl class="tags">
+                  <div>
+                    <dt>Subjects</dt>
+                    <dd>
+                      <a href="#subject-language">Language specification</a> ·
+                      <a href="#subject-tools">Audit methodology and tooling</a>
+                    </dd>
+                  </div>
+                  <div><dt>Method</dt><dd>Round trips, grammar mutations and a proof for a subset of types</dd></div>
+                  <div>
+                    <dt>Issues</dt>
+                    <dd>
+                      <a href="#mode-over-rejection">Over-rejection</a> · <a href="#mode-misparse">Incorrect parsing</a> ·
+                      <a href="#mode-over-acceptance">Blind spot for over-acceptance</a>
+                    </dd>
+                  </div>
+                </dl>
                 <p class="byline">
-                  <span class="badge">Round-trip testing &amp; proof</span> yashjakhotiya · 19–20 Dec ·
+                  yashjakhotiya · 19–20 Dec ·
                   <a href="https://github.com/yashjakhotiya/rattle-roundtrip/blob/324f2ccdd9263d2f11e6969aa7f52f45bb0c187b/README.md">rattle-roundtrip</a>
                   ·
                   <a href="https://github.com/yashjakhotiya/rattle-roundtrip/blob/324f2ccdd9263d2f11e6969aa7f52f45bb0c187b/src/Print.antt">Printer</a>
@@ -1384,8 +1551,13 @@
                   from <a href="#search">issue #53</a> without building the compiler. SpecGap found five new ways to
                   trigger two of those defects, including a <code>where</code> clause ending in <code>spec</code>.
                 </p>
+                <dl class="tags">
+                  <div><dt>Subject</dt><dd><a href="#subject-language">Language specification</a></dd></div>
+                  <div><dt>Method</dt><dd>Grammar evaluation in the AnTT kernel</dd></div>
+                  <div><dt>Issue</dt><dd><a href="#mode-over-rejection">Over-rejection</a></dd></div>
+                </dl>
                 <p class="byline">
-                  <span class="badge">Kernel spec evaluation</span> Mukkandi Sridhar · 19 Dec ·
+                  Mukkandi Sridhar · 19 Dec ·
                   <a href="https://github.com/Mukkandi-Sridhar/rattle-specgap/blob/ca9ef6f6a202c2d90f286e927feb4faebf138db2/docs/specgap.md">SpecGap method</a>
                   ·
                   <a href="https://github.com/Mukkandi-Sridhar/rattle-specgap/blob/ca9ef6f6a202c2d90f286e927feb4faebf138db2/specgap/grammar_probe.py">Probe</a>
@@ -1432,8 +1604,20 @@
                   <a href="#term-open-rattle">Open Rattle</a> fork had merged grammar fixes, closing its port of
                   <code>#53</code> in a 14-PR compiler rollup (<code>#1261</code>) backed by six planted regressions.
                 </p>
+                <dl class="tags">
+                  <div><dt>Subject</dt><dd><a href="#subject-language">Language specification</a></dd></div>
+                  <div><dt>Method</dt><dd>Grammar tracing, dialect comparison and regression tests</dd></div>
+                  <div>
+                    <dt>Issues</dt>
+                    <dd>
+                      <a href="#mode-over-rejection">Over-rejection</a> · <a href="#mode-misparse">Incorrect parsing</a> ·
+                      <a href="#mode-over-acceptance">Possible over-acceptance</a> ·
+                      <a href="#mode-blind-spots">Skipped proof checks</a>
+                    </dd>
+                  </div>
+                </dl>
                 <p class="byline">
-                  <span class="badge">Follow-up audits &amp; patches</span> jimicze · 19 Dec · Sergey Romanov · 19 Dec ·
+                  jimicze · 19 Dec · Sergey Romanov · 19 Dec ·
                   community patches through 22 Dec (UTC)
                 </p>
                 <table class="cases">
@@ -1565,14 +1749,6 @@
             <section id="helpers">
               <div class="scope"><span>02</span> Independent audit · Shipped contracts</div>
               <h2>The zlib helpers allow shorter matches than documented</h2>
-              <div class="tags">
-                <p>Proof stage <a href="#stage-mir">MIR obligations</a></p>
-                <p>
-                  Failure modes
-                  <a href="#mode-underspec">Underspecification</a>
-                  <a href="#mode-abstraction">Coarse abstraction</a>
-                </p>
-              </div>
 
               <article id="couplet">
                 <h3><a class="anchor" href="#couplet">Non-uniqueness in <code>equal_bytes</code></a></h3>
@@ -1581,8 +1757,13 @@
                   On <code>(0, 256)</code>, one returned the documented match length <code>1</code> and the other
                   returned <code>0</code>. The contract never requires the next byte to differ.
                 </p>
+                <dl class="tags">
+                  <div><dt>Subject</dt><dd><a href="#subject-programs">Program specifications</a></dd></div>
+                  <div><dt>Method</dt><dd>Mechanized witness and uniqueness checks</dd></div>
+                  <div><dt>Issue</dt><dd><a href="#mode-underspec">Nonuniqueness of match length</a></dd></div>
+                </dl>
                 <p class="byline">
-                  <span class="badge">Mechanized witness &amp; sweep</span> Angel Linares (notrabbits) · 20–21 Dec ·
+                  Angel Linares (notrabbits) · 20–21 Dec ·
                   <a href="https://github.com/anthropics/rattle/issues/1505">Issue #1505</a> ·
                   <a href="https://github.com/notrabbits/rattle-couplet/blob/41309f8078e29adc25c8cdad66ee1c5b9d35c26e/README.md">Couplet</a>
                   ·
@@ -1658,9 +1839,13 @@
                   confirmation for <code>equal_bytes</code> from his own reading of the other six, and Open Rattle
                   merged stronger contracts for all seven helpers on 22 December (UTC).
                 </p>
+                <dl class="tags">
+                  <div><dt>Subject</dt><dd><a href="#subject-programs">Program specifications</a></dd></div>
+                  <div><dt>Method</dt><dd>Contract checks and repair review</dd></div>
+                  <div><dt>Issue</dt><dd><a href="#mode-underspec">Missing maximality conditions</a></dd></div>
+                </dl>
                 <p class="byline">
-                  <span class="badge">Independent checks &amp; repair PR</span> Sergey Romanov (saromanov) and Angel
-                  Linares · 21–22 Dec (UTC) ·
+                  Sergey Romanov (saromanov) and Angel Linares · 21–22 Dec (UTC) ·
                   <a href="https://github.com/anthropics/rattle/issues/1505#issuecomment-7908240148">Independent check</a>
                   · <a href="https://github.com/anthropics/rattle/issues/1505#issuecomment-7909740396">Follow-up</a> ·
                   <a href="https://github.com/anthropics/rattle/issues/1505#issuecomment-7932941165">Closing note</a> ·
@@ -1771,9 +1956,13 @@
                   <code>min(r, most)</code> and whether <code>most</code> is reached—properties the shipped contract
                   violates by admitting both <code>0</code> and <code>64</code> at <code>most = 64</code>.
                 </p>
+                <dl class="tags">
+                  <div><dt>Subject</dt><dd><a href="#subject-programs">Program specifications</a></dd></div>
+                  <div><dt>Method</dt><dd>AnTT proofs and a counterexample</dd></div>
+                  <div><dt>Issue</dt><dd><a href="#mode-observation">Uniqueness modulo observation</a></dd></div>
+                </dl>
                 <p class="byline">
-                  <span class="badge">Uniqueness modulo observation</span> Angel Linares (notrabbits) · 22 Dec UTC (21
-                  Dec PST) ·
+                  Angel Linares (notrabbits) · 22 Dec UTC (21 Dec PST) ·
                   <a href="https://github.com/notrabbits/rattle-couplet/tree/ee43fdb4b151abdb57da1a258a7ee4d62524f604/experiments/pr1060">pr1060 experiment</a>
                   ·
                   <a href="https://github.com/notrabbits/rattle-couplet/blob/ee43fdb4b151abdb57da1a258a7ee4d62524f604/experiments/pr1060/match_about.antt"><code>match_about.antt</code></a>
@@ -1839,20 +2028,6 @@ couplet-one_decision : most ≤ r → most ≤ s</code></pre>
             <section id="mutation">
               <div class="scope"><span>03</span> Independent audit · Shipped programs</div>
               <h2>Why some implementation changes still verify</h2>
-              <div class="tags">
-                <p>
-                  Proof stages
-                  <a href="#stage-frontend">Source to MIR</a>
-                  <a href="#stage-mir">MIR obligations</a>
-                  <a href="#stage-backend">Backend refinement</a>
-                </p>
-                <p>
-                  Failure modes
-                  <a href="#mode-underspec">Underspecification</a>
-                  <a href="#mode-vacuity">Vacuity and assumptions</a>
-                  <a href="#mode-blind-spots">Diff and harness blind spots</a>
-                </p>
-              </div>
 
               <article id="social">
                 <h3><a class="anchor" href="#social">82 survivors classified across 13 crates</a></h3>
@@ -1861,8 +2036,13 @@ couplet-one_decision : most ≤ r → most ≤ s</code></pre>
                   speed or compression ratio and flagged 17 for closer inspection. One flagged edit made
                   <code>Set::len</code> return zero for every set.
                 </p>
+                <dl class="tags">
+                  <div><dt>Subject</dt><dd><a href="#subject-programs">Program specifications</a></dd></div>
+                  <div><dt>Method</dt><dd>Body mutation and manual review</dd></div>
+                  <div><dt>Issue</dt><dd><a href="#mode-underspec">Permitted changes and possible gaps</a></dd></div>
+                </dl>
                 <p class="byline">
-                  <span class="badge">Manual survivor triage</span> Socialpranker · 20–21 Dec ·
+                  Socialpranker · 20–21 Dec ·
                   <a href="https://github.com/anthropics/rattle/issues/355#issuecomment-7886276572">Original report in #355</a>
                   · <a href="https://github.com/anthropics/rattle/issues/355#issuecomment-7913679886">Follow-up</a> ·
                   <a href="https://github.com/Socialpranker/rattle-explain/blob/3244e051e2a4c87562a06a6a97e089636ece3a67/README.md">PR reporting tool</a>
@@ -2034,8 +2214,19 @@ couplet-one_decision : most ≤ r → most ≤ s</code></pre>
                   builds, and both verified: a zlib compressor that stores data uncompressed and an
                   <code>exprc</code> variant that reports success after a failed write.
                 </p>
+                <dl class="tags">
+                  <div><dt>Subject</dt><dd><a href="#subject-programs">Program specifications</a></dd></div>
+                  <div><dt>Method</dt><dd>Body mutations and two full builds</dd></div>
+                  <div>
+                    <dt>Issues</dt>
+                    <dd>
+                      <a href="#mode-underspec">Compression ratio</a> ·
+                      <a href="#mode-conditional">Assumption that writes succeed</a>
+                    </dd>
+                  </div>
+                </dl>
                 <p class="byline">
-                  <span class="badge">Body-mutation campaign</span> Dhruvil Darji · run 18 Dec, reports 19 Dec ·
+                  Dhruvil Darji · run 18 Dec, reports 19 Dec ·
                   <a href="https://github.com/dhruvildarji/rattle-audit/blob/4306e18bbd37bfb8b3f653facd9526126a10e77d/SURVEY.md">Survey</a>
                   · <a href="https://github.com/anthropics/rattle/issues/24#issuecomment-7857304968">First report</a> ·
                   <a href="https://github.com/anthropics/rattle/issues/24#issuecomment-7862565158">Follow-up</a>
@@ -2226,8 +2417,25 @@ couplet-one_decision : most ≤ r → most ≤ s</code></pre>
                   <code>by_hand/clauses</code> test crate. The harness counts any build failure as a proof
                   rejection. Editing existing clauses cannot reveal which requirements are missing.
                 </p>
+                <dl class="tags">
+                  <div>
+                    <dt>Subjects</dt>
+                    <dd>
+                      <a href="#subject-programs">Program specifications</a> ·
+                      <a href="#subject-tools">Audit methodology and tooling</a>
+                    </dd>
+                  </div>
+                  <div><dt>Method</dt><dd>Clause deletion and replacement with false</dd></div>
+                  <div>
+                    <dt>Issues</dt>
+                    <dd>
+                      <a href="#mode-dependence">Clause dependence</a> ·
+                      <a href="#mode-blind-spots">Ambiguous build failures</a>
+                    </dd>
+                  </div>
+                </dl>
                 <p class="byline">
-                  <span class="badge">Clause-mutation harness</span> Zdgsd · 20–21 Dec ·
+                  Zdgsd · 20–21 Dec ·
                   <a href="https://github.com/anthropics/rattle/issues/355#issuecomment-7894663829">Counts</a> ·
                   <a href="https://github.com/anthropics/rattle/issues/355#issuecomment-7894784502">Last update</a> ·
                   <a href="https://dev.to/zdgsd/mutation-testing-changed-what-i-thought-a-green-proof-meant-11gj">Write-up</a>
@@ -2275,9 +2483,22 @@ couplet-one_decision : most ≤ r → most ≤ s</code></pre>
                   32 examples caught none, upstream tests caught one, a local contract checker caught a different one,
                   and eight added examples distinguished all six.
                 </p>
+                <dl class="tags">
+                  <div>
+                    <dt>Subjects</dt>
+                    <dd>
+                      <a href="#subject-guarantees">Verification guarantees</a> ·
+                      <a href="#subject-tools">Audit methodology and tooling</a>
+                    </dd>
+                  </div>
+                  <div><dt>Method</dt><dd>Revision comparison and fault injection</dd></div>
+                  <div>
+                    <dt>Issues</dt>
+                    <dd><a href="#mode-scope">Proof scope</a> · <a href="#mode-blind-spots">Test coverage</a></dd>
+                  </div>
+                </dl>
                 <p class="byline">
-                  <span class="badge">Proof-scope &amp; fault-injection trial</span> trapperl (Guarantee Lab) · 18–19
-                  Dec (v0.10–v0.11) ·
+                  trapperl (Guarantee Lab) · 18–19 Dec (v0.10–v0.11) ·
                   <a href="https://github.com/trapperl/guarantee-lab/blob/1dd808b7ee2f1f898d10e9302e383e91b6d769a9/v10/trial/README.md">v0.10 trial</a>
                   ·
                   <a href="https://github.com/trapperl/guarantee-lab/blob/1dd808b7ee2f1f898d10e9302e383e91b6d769a9/v11/trial/README.md">v0.11 trial</a>
@@ -2436,22 +2657,8 @@ couplet-one_decision : most ≤ r → most ≤ s</code></pre>
             </section>
 
             <section id="state">
-              <div class="scope"><span>04</span> Independent audit · Shipped contracts</div>
+              <div class="scope"><span>04</span> Independent audit · Contracts and models</div>
               <h2>What state, resource, and model contracts leave open</h2>
-              <div class="tags">
-                <p>
-                  Proof stages
-                  <a href="#stage-frontend">Source to MIR</a>
-                  <a href="#stage-mir">MIR obligations</a>
-                  <a href="#stage-runtime">x86-64 Linux</a>
-                </p>
-                <p>
-                  Failure modes
-                  <a href="#mode-underspec">Underspecification</a>
-                  <a href="#mode-binding">Binding and scoping</a>
-                  <a href="#mode-model">Machine-model gaps</a>
-                </p>
-              </div>
 
               <article id="cover">
                 <h3><a class="anchor" href="#cover">Which resolver fields lack a postcondition?</a></h3>
@@ -2460,8 +2667,13 @@ couplet-one_decision : most ≤ r → most ≤ s</code></pre>
                   <code>Scope::inherit</code> and <code>Scope::adopt</code> set <code>inherited</code> differently,
                   but their shared postcondition says nothing about that field.
                 </p>
+                <dl class="tags">
+                  <div><dt>Subject</dt><dd><a href="#subject-programs">Program specifications</a></dd></div>
+                  <div><dt>Method</dt><dd>Syntactic frame analysis</dd></div>
+                  <div><dt>Issue</dt><dd><a href="#mode-omissions">Potentially missing field guarantees</a></dd></div>
+                </dl>
                 <p class="byline">
-                  <span class="badge">Syntactic frame analysis</span> sraizada42 / shbhmrzd · 21 Dec ·
+                  sraizada42 / shbhmrzd · 21 Dec ·
                   <a href="https://github.com/shbhmrzd/rattle-cover/blob/72df4fb04ea932558e6858a3386af23e9a29d059/README.md">rattle-cover v0.15</a>
                   · <a href="https://github.com/shbhmrzd/rattle-cover/pull/12">PR #12</a> ·
                   <a href="https://github.com/shbhmrzd/rattle-cover/blob/72df4fb04ea932558e6858a3386af23e9a29d059/docs/omission-triage.md">Triage and source links</a>
@@ -2557,8 +2769,13 @@ couplet-one_decision : most ≤ r → most ≤ s</code></pre>
                   paths for an 8 MiB request body peaked at the same 16.8 MB of live memory but requested different
                   totals: 16.8 MB for length-delimited input and 25.2 MB for chunked input.
                 </p>
+                <dl class="tags">
+                  <div><dt>Subject</dt><dd><a href="#subject-programs">Program specifications</a></dd></div>
+                  <div><dt>Method</dt><dd>Client allocation traces</dd></div>
+                  <div><dt>Issue</dt><dd><a href="#mode-omissions">Missing cumulative allocation bound</a></dd></div>
+                </dl>
                 <p class="byline">
-                  <span class="badge">Client resource trace</span> quinneydavid · 21 Dec ·
+                  quinneydavid · 21 Dec ·
                   <a href="https://github.com/anthropics/rattle/issues/1469">#1469</a> ·
                   <a href="https://github.com/anthropics/rattle/issues/1469#issuecomment-7905441484">Allocation traces</a>
                   ·
@@ -2597,8 +2814,13 @@ couplet-one_decision : most ≤ r → most ≤ s</code></pre>
                   <code>(2⁵², 2⁵², 1)</code>. The example’s proof covers memory safety and absence of undefined
                   behavior, not numerical accuracy.
                 </p>
+                <dl class="tags">
+                  <div><dt>Subject</dt><dd><a href="#subject-guarantees">Verification guarantees</a></dd></div>
+                  <div><dt>Method</dt><dd>Fuzzing and high-precision comparison</dd></div>
+                  <div><dt>Issue</dt><dd><a href="#mode-scope">Safety versus numerical accuracy</a></dd></div>
+                </dl>
                 <p class="byline">
-                  <span class="badge">Property-based fuzzing</span> iam-dev · 21 Dec ·
+                  iam-dev · 21 Dec ·
                   <a href="https://github.com/anthropics/rattle/issues/1584">RattleFuzz report #1584</a> ·
                   <a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/tests/first_programs/shape_report/src/main.rt#L62-L69">Triangle::area</a>
                 </p>
@@ -2628,8 +2850,13 @@ couplet-one_decision : most ≤ r → most ≤ s</code></pre>
                   while Anthropic’s Lean runner <code>x86-run</code> returned <code>EFAULT</code>. The model
                   allows both, so the discrepancy is consistent with Rattle’s one-sided simulation claim.
                 </p>
+                <dl class="tags">
+                  <div><dt>Subject</dt><dd><a href="#subject-machines">Machine models</a></dd></div>
+                  <div><dt>Method</dt><dd>Linux and Lean differential tests</dd></div>
+                  <div><dt>Issue</dt><dd><a href="#mode-overapproximation">Permitted over-approximation</a></dd></div>
+                </dl>
                 <p class="byline">
-                  <span class="badge">Differential model check</span> bordumb · 20 Dec ·
+                  bordumb · 20 Dec ·
                   <a href="https://github.com/anthropics/rattle/pull/346">PR #346</a> ·
                   <a href="https://github.com/anthropics/rattle/pull/346/files">Patch</a>
                 </p>
@@ -2674,8 +2901,13 @@ couplet-one_decision : most ≤ r → most ≤ s</code></pre>
                   pattern constants and literals after a scan of 1,624 <code>.rt</code> case patterns found zero
                   affected shipped clauses.
                 </p>
+                <dl class="tags">
+                  <div><dt>Subject</dt><dd><a href="#subject-elaboration">Specification elaboration</a></dd></div>
+                  <div><dt>Method</dt><dd>Binder tests and a clause scan</dd></div>
+                  <div><dt>Issue</dt><dd><a href="#mode-binding">Binding and scoping mismatches</a></dd></div>
+                </dl>
                 <p class="byline">
-                  <span class="badge">Binder-scope audits</span> Aditya-PS-05 · 19 Dec ·
+                  Aditya-PS-05 · 19 Dec ·
                   <a href="https://github.com/anthropics/rattle/issues/193">#193</a> · CorsenAI · 20 Dec ·
                   <a href="https://github.com/anthropics/rattle/issues/376">#376</a> · ajvikram · 21–22 Dec (UTC) ·
                   <a href="https://github.com/openrattleorg/rattle/pull/1140">Open Rattle #1140</a>
@@ -2749,8 +2981,13 @@ couplet-one_decision : most ≤ r → most ≤ s</code></pre>
                   <code>max</code> on all 65,536 byte pairs. In <code>exprc</code>,
                   separate proofs tie the interpreter and compiled code to the same AnTT twin.
                 </p>
+                <dl class="tags">
+                  <div><dt>Subject</dt><dd><a href="#subject-programs">Program specifications</a></dd></div>
+                  <div><dt>Method</dt><dd>Exhaustive byte-pair check and twin review</dd></div>
+                  <div><dt>Issue</dt><dd><a href="#mode-shared">Risk of shared mistakes</a></dd></div>
+                </dl>
                 <p class="byline">
-                  <span class="badge">Domain check &amp; twin review</span> K.hirano · 19 Dec ·
+                  K.hirano · 19 Dec ·
                   <a href="https://meta-mark.com/blog/anthropic-rattle-max-contract">Japanese analysis</a> ·
                   <a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/tests/programs/separate/a/src/lib.rt">Code</a>
                   ·
@@ -2793,9 +3030,13 @@ couplet-one_decision : most ≤ r → most ≤ s</code></pre>
                   breaking a downstream client’s proof. Under that weakened contract, an alternative body returning
                   constant <code>255</code> passed a full native verdict and exited with <code>255</code>.
                 </p>
+                <dl class="tags">
+                  <div><dt>Subject</dt><dd><a href="#subject-programs">Program specifications</a></dd></div>
+                  <div><dt>Method</dt><dd>Contract weakening and native verification</dd></div>
+                  <div><dt>Issue</dt><dd><a href="#mode-dependence">Loss of a client guarantee</a></dd></div>
+                </dl>
                 <p class="byline">
-                  <span class="badge">Native verdict &amp; client witness</span> Burhanuddin Khatri (burhankhatri) ·
-                  19–20 Dec ·
+                  Burhanuddin Khatri (burhankhatri) · 19–20 Dec ·
                   <a href="https://github.com/burhankhatri/rattle-witness/blob/22c8743851eb82885e0ae8d004d4c5c3df6ad099/native/max/README.md"><code>native/max</code></a>
                   ·
                   <a href="https://github.com/burhankhatri/rattle-witness/blob/22c8743851eb82885e0ae8d004d4c5c3df6ad099/native/max/ATTRIBUTION.md">Attribution</a>
@@ -2864,14 +3105,6 @@ couplet-one_decision : most ≤ r → most ≤ s</code></pre>
             <section id="drift">
               <div class="scope"><span>05</span> Review tools · Contract changes</div>
               <h2>What an ordinary change review can miss</h2>
-              <div class="tags">
-                <p>Proof stage <a href="#stage-mir">MIR obligations</a></p>
-                <p>
-                  Failure modes
-                  <a href="#mode-vacuity">Vacuity and assumptions</a>
-                  <a href="#mode-blind-spots">Diff and harness blind spots</a>
-                </p>
-              </div>
 
               <article id="symlink">
                 <h3><a class="anchor" href="#symlink">A zlib postcondition vanished from a scoped diff</a></h3>
@@ -2880,8 +3113,12 @@ couplet-one_decision : most ≤ r → most ≤ s</code></pre>
                   <code>refill</code>’s contract because a symlink pointed outside the directory. Eight such paths
                   lead to 169 contract clauses in the shipped example.
                 </p>
+                <dl class="tags">
+                  <div><dt>Subject</dt><dd><a href="#subject-tools">Audit methodology and tooling</a></dd></div>
+                  <div><dt>Method</dt><dd>Controlled edits and diff replay</dd></div>
+                  <div><dt>Issue</dt><dd><a href="#mode-blind-spots">Changes hidden by file boundaries</a></dd></div>
+                </dl>
                 <p class="byline">
-                  <span class="badge">Reproduced diff gap</span>
                   LakBud · 18 Dec · <a href="https://github.com/anthropics/rattle/issues/24">Review questions #24</a> ·
                   TheTradoor · 18–19 Dec · <a href="https://github.com/anthropics/rattle/issues/24#issuecomment-7855634334">Replay report</a> ·
                   <a href="https://github.com/TheTradoor/rattle-contract-review/blob/27c5c57d9923c833d2db29960b9710d82d9a329d/replay.py">Replay script</a>
@@ -2922,8 +3159,12 @@ couplet-one_decision : most ≤ r → most ≤ s</code></pre>
                   <code>rattle contracts</code>. Reviewers who compare only those exports cannot see when a private
                   helper’s contract gets weaker.
                 </p>
+                <dl class="tags">
+                  <div><dt>Subject</dt><dd><a href="#subject-tools">Audit methodology and tooling</a></dd></div>
+                  <div><dt>Method</dt><dd>Public and private export comparison</dd></div>
+                  <div><dt>Issue</dt><dd><a href="#mode-blind-spots">Invisible private contract changes</a></dd></div>
+                </dl>
                 <p class="byline">
-                  <span class="badge">Controlled export test</span>
                   h1km4t1ll0 · 20 Dec ·
                   <a href="https://github.com/h1km4t1ll0/ratchet/blob/d185b8a4e50613310da6f064c708983b7469b229/docs/DEVELOPMENT.md#what-a-contract-export-shows">Ratchet comparison</a> ·
                   <a href="https://github.com/h1km4t1ll0/ratchet/blob/d185b8a4e50613310da6f064c708983b7469b229/tests/repair-contracts.sh">Script</a> ·
@@ -2949,8 +3190,12 @@ couplet-one_decision : most ≤ r → most ≤ s</code></pre>
                   valid inputs. The published tests cover restricted cases and leave open whether callers can reuse
                   their proofs.
                 </p>
+                <dl class="tags">
+                  <div><dt>Subject</dt><dd><a href="#subject-tools">Audit methodology and tooling</a></dd></div>
+                  <div><dt>Method</dt><dd>Implication checks and wrapper proofs</dd></div>
+                  <div><dt>Issue</dt><dd><a href="#mode-refinement">Contract refinement</a></dd></div>
+                </dl>
                 <p class="byline">
-                  <span class="badge">Refinement prototypes</span>
                   Sergey Romanov · 19 Dec · <a href="https://github.com/anthropics/rattle/issues/90">Proposal #90</a> ·
                   Zdgsd · 20 Dec · <a href="https://github.com/anthropics/rattle/issues/90#issuecomment-7892373919">Experiment</a> ·
                   <a href="https://github.com/Zdgsd/rattle-pm/blob/2fd80f45f664a9daf3ebc741bbb3111048996dfd/contract-diff">Implementation</a>
@@ -2989,8 +3234,12 @@ couplet-one_decision : most ≤ r → most ≤ s</code></pre>
                   separate audit of an early contract census removed 14,408 misattributed clauses and 5,293 duplicate
                   matches.
                 </p>
+                <dl class="tags">
+                  <div><dt>Subject</dt><dd><a href="#subject-tools">Audit methodology and tooling</a></dd></div>
+                  <div><dt>Method</dt><dd>Prover and scanner checks</dd></div>
+                  <div><dt>Issue</dt><dd><a href="#mode-vacuity">Contradictory preconditions and tautologies</a></dd></div>
+                </dl>
                 <p class="byline">
-                  <span class="badge">Vacuity probes &amp; compiler PR</span>
                   ajvikram · 21–22 Dec (UTC) ·
                   <a href="https://github.com/openrattleorg/rattle/issues/1202">Open Rattle #1202</a> ·
                   <a href="https://github.com/openrattleorg/rattle/issues/1202#issuecomment-7930902841">Maintainer response</a> ·
@@ -3064,21 +3313,6 @@ couplet-one_decision : most ≤ r → most ≤ s</code></pre>
             <section id="first">
               <div class="scope"><span>06</span> First party · Shipped 17 Dec 2026</div>
               <h2>What Anthropic tested and proved about its specifications</h2>
-              <div class="tags">
-                <p>
-                  Proof stages
-                  <a href="#stage-mir">MIR obligations</a>
-                  <a href="#stage-backend">Backend refinement</a>
-                  <a href="#stage-runtime">x86-64 Linux</a>
-                </p>
-                <p>
-                  Failure modes
-                  <a href="#mode-vacuity">Vacuity and assumptions</a>
-                  <a href="#mode-binding">Binding and scoping</a>
-                  <a href="#mode-abstraction">Coarse abstraction</a>
-                  <a href="#mode-model">Machine-model gaps</a>
-                </p>
-              </div>
 
               <article id="ray">
                 <h3><a class="anchor" href="#ray">Ray-tracer specification theorems</a></h3>
@@ -3087,8 +3321,12 @@ couplet-one_decision : most ≤ r → most ≤ s</code></pre>
                   tolerance. Formalizing the assumptions for a separate convergence theorem exposed geometry and
                   reflectance bugs in two of the five demo scenes.
                 </p>
+                <dl class="tags">
+                  <div><dt>Subject</dt><dd><a href="#subject-programs">Program specifications</a></dd></div>
+                  <div><dt>Method</dt><dd>Formal proof</dd></div>
+                  <div><dt>Issue</dt><dd><a href="#mode-existence">Existence and convergence</a></dd></div>
+                </dl>
                 <p class="byline">
-                  <span class="badge">First-party spec proofs</span>
                   Anthropic Rattle team · 17 Dec ·
                   <a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/examples/ray_tracer/README.md#checking-the-specification">Checking the specification</a> ·
                   <a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/examples/ray_tracer/theorems/specs/Lib.antt">formal statements</a>
@@ -3181,8 +3419,18 @@ couplet-one_decision : most ≤ r → most ≤ s</code></pre>
                   <code>TooSmall</code>, even when the output buffer has ample space. Anthropic ships a harness
                   to compare the verified reference decoder with system <code>libz</code>.
                 </p>
+                <dl class="tags">
+                  <div><dt>Subject</dt><dd><a href="#subject-programs">Program specifications</a></dd></div>
+                  <div><dt>Method</dt><dd>Twin proof and differential test harness</dd></div>
+                  <div>
+                    <dt>Issues</dt>
+                    <dd>
+                      <a href="#mode-underspec">Intentional nonuniqueness</a> ·
+                      <a href="#mode-conditional">Conditional buffer-size guarantee</a>
+                    </dd>
+                  </div>
+                </dl>
                 <p class="byline">
-                  <span class="badge">Differential test harness</span>
                   Anthropic Rattle team · 17 Dec ·
                   <a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/examples/zlib/README.md#what-is-trusted">Trust statement</a> ·
                   <a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/examples/zlib/tests/against_zlib.js#L85-L153">test source</a> ·
@@ -3213,8 +3461,24 @@ couplet-one_decision : most ≤ r → most ≤ s</code></pre>
                   reads input and cannot return normally. A resource abort ends the run without triggering the
                   return postcondition.
                 </p>
+                <dl class="tags">
+                  <div>
+                    <dt>Subjects</dt>
+                    <dd>
+                      <a href="#subject-guarantees">Verification guarantees</a> ·
+                      <a href="#subject-programs">Program specifications</a>
+                    </dd>
+                  </div>
+                  <div><dt>Method</dt><dd>Positive and negative controls</dd></div>
+                  <div>
+                    <dt>Issues</dt>
+                    <dd>
+                      <a href="#mode-aborts">Resource aborts and return obligations</a> ·
+                      <a href="#mode-dependence">Cross-crate dependence</a>
+                    </dd>
+                  </div>
+                </dl>
                 <p class="byline">
-                  <span class="badge">Variant control suite</span>
                   Anthropic Rattle team · 17 Dec ·
                   <a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/tests/programs/variants.sh">variants.sh</a> ·
                   <a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/tests/programs/README.md#what-the-claims-dont-say">claim limitations</a>
@@ -3323,8 +3587,24 @@ couplet-one_decision : most ≤ r → most ≤ s</code></pre>
                   misleading patterns. In <code>Some LIMIT</code>, for example, <code>LIMIT</code> can bind a
                   fresh variable instead of matching a constant.
                 </p>
+                <dl class="tags">
+                  <div>
+                    <dt>Subjects</dt>
+                    <dd>
+                      <a href="#subject-programs">Program specifications</a> ·
+                      <a href="#subject-elaboration">Specification elaboration</a>
+                    </dd>
+                  </div>
+                  <div><dt>Method</dt><dd>Trace and identity proofs, binder review</dd></div>
+                  <div>
+                    <dt>Issues</dt>
+                    <dd>
+                      <a href="#mode-scope">Excluded traces</a> ·
+                      <a href="#mode-binding">Claim identity and binding</a>
+                    </dd>
+                  </div>
+                </dl>
                 <p class="byline">
-                  <span class="badge">Negative lemmas + self-audit</span>
                   Anthropic Rattle team · 17 Dec · independent reading by
                   <a href="https://zenn.dev/okinawasoftware/articles/24766fee24d629">Okinawa Software Lab</a> · 19 Dec
                 </p>
@@ -3375,8 +3655,12 @@ couplet-one_decision : most ≤ r → most ≤ s</code></pre>
                   handles, and trait objects create a specification adequacy limit that qualifies even exact uniqueness
                   proofs.
                 </p>
+                <dl class="tags">
+                  <div><dt>Subject</dt><dd><a href="#subject-abstraction">Specification abstraction</a></dd></div>
+                  <div><dt>Method</dt><dd>Review of documented equality rules</dd></div>
+                  <div><dt>Issue</dt><dd><a href="#mode-abstraction">Hidden runtime state</a></dd></div>
+                </dl>
                 <p class="byline">
-                  <span class="badge">First-party threat model</span>
                   Anthropic Rattle team · 17 Dec ·
                   <a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/THREAT_MODEL_DETAILS.md#L145-L152">“Equality can say less than it does in code”</a>
                   ·
@@ -3478,8 +3762,12 @@ couplet-one_decision : most ≤ r → most ≤ s</code></pre>
                   instructions, the manual-based model allowed multiple outcomes for 9% (at most 0.011% on measured
                   server families), yet later chip runs overturned some previously settled outcomes.
                 </p>
+                <dl class="tags">
+                  <div><dt>Subject</dt><dd><a href="#subject-machines">Machine models</a></dd></div>
+                  <div><dt>Method</dt><dd>Rule mutations and chip measurements</dd></div>
+                  <div><dt>Issue</dt><dd><a href="#mode-chips">Nondeterminism and test coverage</a></dd></div>
+                </dl>
                 <p class="byline">
-                  <span class="badge">First-party machine-model audit</span>
                   Anthropic Rattle team · 17 Dec ·
                   <a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/x86-model/x86-examples/README.md#what-a-run-shows">Example mutations</a>
                   ·
@@ -3552,8 +3840,12 @@ couplet-one_decision : most ≤ r → most ≤ s</code></pre>
                   threaded programs and refused a few traces with no known cause, though no counterexample involving a
                   Rattle-generated executable has been demonstrated.
                 </p>
+                <dl class="tags">
+                  <div><dt>Subject</dt><dd><a href="#subject-machines">Machine models</a></dd></div>
+                  <div><dt>Method</dt><dd>Simulation analysis and differential testing</dd></div>
+                  <div><dt>Issue</dt><dd><a href="#mode-model">Whole-run simulation failures</a></dd></div>
+                </dl>
                 <p class="byline">
-                  <span class="badge">First-party model limits</span>
                   Anthropic Rattle team · 17 Dec ·
                   <a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/x86-model/x86-user/docs/CLAIM.md#linux-itself">Linux model claim</a>
                   ·
@@ -3735,7 +4027,11 @@ couplet-one_decision : most ≤ r → most ≤ s</code></pre>
         function setMenu(open) { menu.setAttribute('aria-expanded', String(open)); }
         menu.addEventListener('click', () => setMenu(menu.getAttribute('aria-expanded') !== 'true'));
         list.addEventListener('click', event => {
-            if (event.target.closest('a')) setMenu(false);
+            const link = event.target.closest('a');
+            if (!link) return;
+            setMenu(false);
+            // Reopening a collapsed index at the same URL won't fire hashchange.
+            if (link.hash === location.hash) revealDefinition();
         });
         nav.addEventListener('keydown', event => {
             if (event.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') {
@@ -3767,7 +4063,8 @@ couplet-one_decision : most ≤ r → most ≤ s</code></pre>
         const sections = links.map(link => document.querySelector(link.hash));
         let active;
         function markSection() {
-            const line = Math.max(menu.offsetHeight + 24, innerHeight * .2);
+            // Match the fragment landing position, including subpixel rounding, even for short indexes.
+            const line = parseFloat(getComputedStyle(root).scrollPaddingTop) + 1;
             let index = 0;
             for (let i = 1; i < sections.length; i++) {
                 if (sections[i].getBoundingClientRect().top > line) break;
