@@ -200,16 +200,13 @@
         .flow li:first-child .status { color: var(--accent-cool-dark); }
         .flow li:last-child .status { color: var(--accent-dark); }
         .stage b { font-weight: 600; }
-        .refs { display: inline-flex; flex-wrap: wrap; gap: var(--space-1) var(--space-2); font-size: var(--fs-sm); }
-        .refs a { white-space: nowrap; }
-        .stage .refs { margin-left: auto; }
         details { border-block: var(--rule); font-size: var(--fs-base); }
         details + details { border-top: 0; }
         summary { font-size: var(--fs-prose); padding: var(--space-4) 0; font-weight: 600; }
         summary:hover { color: var(--accent-dark); }
         details dl { padding-bottom: var(--space-4); }
         details dl > div { display: grid; grid-template-columns: 1fr 2.3fr; gap: var(--space-4); }
-        dl > div { padding: var(--space-3) 0; border-top: var(--rule); }
+        .findings > div, details dl > div { padding: var(--space-3) 0; border-top: var(--rule); }
         dt { font-weight: 600; }
         .flow li:target, dl > div:target { background: var(--tint); outline: var(--space-2) solid var(--tint); }
 
@@ -217,26 +214,21 @@
         section { margin-top: var(--space-8); padding-top: var(--space-5); border-top: 2px solid var(--primary); }
         .scope { margin-bottom: var(--space-4); color: var(--text-light); }
         .scope span { font: 600 var(--fs-base) var(--font-mono); color: var(--accent-dark); }
-        .tags, .tags p { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2); }
-        .tags {
-            margin-top: var(--space-4);
-            column-gap: var(--space-5);
-            font-size: var(--fs-sm);
-            line-height: 1.4;
-            color: var(--text-light);
-        }
-        .tags a {
-            padding: var(--space-1) var(--space-3);
-            border: var(--rule);
-            border-radius: var(--space-4);
-            background: var(--tint);
-            text-decoration: none;
-        }
-        .tags a[href^="#mode-"] { background: var(--bg-alt); color: var(--accent-dark); }
-        .tags a:is(:hover, :focus-visible) { border-color: currentColor; text-decoration: underline; }
         article { margin-top: var(--space-6); }
         article + article { border-top: var(--rule); padding-top: var(--space-6); }
         article p { margin-top: var(--space-4); }
+        .tags {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1.2fr;
+            gap: var(--space-4);
+            margin-top: var(--space-4);
+            padding-block: var(--space-3);
+            border-block: var(--rule);
+            font-size: var(--fs-sm);
+            line-height: 1.45;
+        }
+        .tags dt { font-size: var(--fs-xs); color: var(--text-light); }
+        .tags a[href^="#mode-"] { color: var(--accent-dark); }
         .byline { margin: var(--space-3) 0 var(--space-5); font-size: var(--fs-sm); line-height: 1.8; color: var(--text-light); }
         .badge {
             display: inline-block;
@@ -321,7 +313,6 @@
             .hero { gap: var(--space-6); grid-template-columns: minmax(0, 1fr) 17rem; }
             main, .findings > div { column-gap: var(--space-6); grid-template-columns: 13rem minmax(0, 1fr); }
             .flow { padding: 0 var(--space-4); gap: var(--space-4); grid-template-columns: 6rem minmax(0, 1fr); }
-            .stage .refs { margin-left: 0; }
         }
         @media (max-width: 58rem) {
             .wrap { max-width: 47rem; }
@@ -361,10 +352,9 @@
             .track, .scope { font-size: .75rem; }
             .flow li { font-size: var(--fs-sm); }
             .stage { gap: var(--space-1) var(--space-2); }
-            .stage .refs { width: 100%; }
             details dl > div { grid-template-columns: 1fr; gap: var(--space-1); }
-            .tags { font-size: var(--fs-xs); }
-            .tags a { font-size: var(--fs-sm); padding-inline: var(--space-2); }
+            .tags { grid-template-columns: 1fr; gap: var(--space-2); }
+            .tags > div { display: grid; grid-template-columns: 8ch 1fr; column-gap: var(--space-2); align-items: baseline; }
             .limit, .chart { padding: var(--space-4); }
             .bar { grid-template-columns: 1fr auto; gap: var(--space-1) var(--space-2); padding-block: var(--space-2); }
             .bar svg { grid-row: 2; grid-column: 1 / -1; }
@@ -435,7 +425,7 @@
             caption { position: static; }
             td, th { padding: 4pt; }
             h2, h3, h3 + p, h4, summary, .scope, .tags, .byline, caption { break-after: avoid; }
-            tr, figure, dl > div, h3 + p, .limit, pre { break-inside: avoid; }
+            tr, figure, dl > div, h3 + p, .tags, .limit, pre { break-inside: avoid; }
             p { widows: 3; orphans: 3; }
             svg, .legend { print-color-adjust: exact; }
         }
@@ -607,9 +597,9 @@
         <div id="overview">
             <h2 class="eyebrow">Executive overview</h2>
             <p>
-              The audits found gaps in both directions: some specifications reject intended inputs, while others allow
-              results that contradict the documentation. Because a proof establishes only the formal claim as written,
-              code can verify against either kind—and not every gap is a shipped defect.
+              Do Rattle’s specifications capture the behavior their authors intended? Some reject intended inputs,
+              while others allow results that contradict the documentation. Code can verify in either case. Some
+              contracts deliberately leave choices open, such as how aggressively to compress data.
             </p>
             <dl class="findings">
                 <div>
@@ -671,6 +661,8 @@
             </button>
             <div id="links">
                 <a href="#overview"><span aria-hidden="true">—</span>Overview</a>
+                <a href="#subjects"><span aria-hidden="true">—</span>Audits by subject</a>
+                <a href="#issues"><span aria-hidden="true">—</span>Issues examined</a>
                 <a href="#grammar"><span>01</span> Parser specification</a>
                 <a href="#helpers"><span>02</span> zlib uniqueness</a>
                 <a href="#mutation"><span>03</span> Mutation survivors</a>
@@ -686,8 +678,9 @@
                 <figcaption>
                     <h2>What Rattle proves and what it assumes</h2>
                     <p>
-                      The same AnTT kernel checks both program proofs and the backend refinement proof against their
-                      theorem statements. Every verdict rests on Rattle’s
+                      The program and its contract are both inputs to verification. A program proof establishes that
+                      the program satisfies the contract. Whether the contract says enough is a separate question.
+                      The same AnTT kernel checks program proofs and the backend refinement proof. Every verdict rests on Rattle’s
                       <a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/THREAT_MODEL_DETAILS.md#what-is-trusted">trust assumptions</a>:
                       the kernel is sound, the elaborator and AnTT interface (the <a href="#term-facade">façade</a>)
                       are correct, and every listed axiom holds. Readers must still judge whether the theorem statements
@@ -719,15 +712,16 @@
                     </svg>
                     <ol>
                         <li id="stage-frontend">
-                            <div class="stage"><span class="status">Trusted</span> <b>Source to MIR</b> <span class="refs"><a href="#grammar">§01</a><a href="#mutation">§03</a><a href="#state">§04</a></span></div>
+                            <div class="stage"><span class="status">Trusted</span> <b>Source to MIR</b></div>
                             <p>
-                              Although the parser provably agrees with <code>Grammar.antt</code>, the source language
-                              has no formal semantics. Rattle therefore trusts the front end to lower source code to MIR
-                              and interpret written contracts as the statements AnTT checks.
+                              Rattle proves that the parser agrees with <code>Grammar.antt</code> on files and function
+                              bodies. The source language has no formal semantics, so Rattle trusts the front end to
+                              lower source code to MIR. It also trusts the elaborator and façade to translate written
+                              contracts into the intended AnTT statements.
                             </p>
                         </li>
                         <li id="stage-mir">
-                            <div class="stage"><span class="status">AnTT-checked</span> <b>MIR obligations</b> <span class="refs"><a href="#helpers">§02</a><a href="#mutation">§03</a><a href="#state">§04</a><a href="#drift">§05</a><a href="#first">§06</a></span></div>
+                            <div class="stage"><span class="status">AnTT-checked</span> <b>MIR obligations</b></div>
                             <p>
                               The program proof rules out undefined behavior under MIR semantics and establishes
                               <code>main</code>’s contract. For programs that call foreign code, the verdict stops at
@@ -737,7 +731,7 @@
                             </p>
                         </li>
                         <li id="stage-backend">
-                            <div class="stage"><span class="status">AnTT-checked</span> <b>Backend refinement</b> <span class="refs"><a href="#mutation">§03</a><a href="#first">§06</a></span></div>
+                            <div class="stage"><span class="status">AnTT-checked</span> <b>Backend refinement</b></div>
                             <p>
                               For a full verdict, the
                               <a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/compiler/backend/refinement/DETAILS.md#big-ideas">backend theorem</a>
@@ -747,7 +741,7 @@
                             </p>
                         </li>
                         <li id="stage-runtime">
-                            <div class="stage"><span class="status">Assumed</span> <b>x86-64 Linux</b> <span class="refs"><a href="#state">§04</a><a href="#first">§06</a></span></div>
+                            <div class="stage"><span class="status">Assumed</span> <b>x86-64 Linux</b></div>
                             <p>
                               Execution assumes that the processor and Linux behave as the proofs’ AnTT model allows.
                               Anthropic tests a separate Lean mirror (assuming equivalence), documents rare runs where
