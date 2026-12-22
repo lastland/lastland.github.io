@@ -275,7 +275,7 @@
         #social thead th:first-child { width: 28%; }
         #social thead th:nth-child(2) { width: 6rem; }
         #social :is(th,td):nth-child(2) { text-align: right; font-variant-numeric: tabular-nums; }
-        :is(#parserfollow,#smaller,#search) thead th:first-child { width: 23%; }
+        :is(#ephyra,#parserfollow,#smaller,#search) thead th:first-child { width: 23%; }
         :is(#cover,#ray,#variants) thead th:first-child { width: 32%; }
 
         /* Bar lengths encode counts; labels give the exact values without color. */
@@ -599,7 +599,7 @@
                       verification.
                     </p>
                     <p>
-                      The report links to 247 distinct source locations. <a href="#scope">Coverage and limits (§09)</a>
+                      The report links to 263 distinct source locations. <a href="#scope">Coverage and limits (§09)</a>
                     </p>
                 </div>
             </div>
@@ -620,8 +620,10 @@
                     <dd>
                       Adding a harmless attribute (a <a href="#term-hint">hint</a>, such as
                       <code>#[allow(unused)]</code>) before <code>'a' =&gt;</code> makes Rattle’s
-                      <a href="#search">verified parser reject a match arm</a>. Because the shipped formal grammar
-                      shares the bug, the proof of agreement holds.
+                      <a href="#search">verified parser reject a match arm</a>, and independent
+                      <a href="#ephyra">property-based</a> and <a href="#roundtrip">round-trip</a> checks uncovered
+                      further refusals across hints, paths, operators, and contract clauses. Because the shipped formal
+                      grammar shares those defects, the proof of agreement holds.
                     </dd>
                 </div>
                 <div>
@@ -993,6 +995,193 @@
                 </p>
               </article>
 
+              <article id="ephyra">
+                <h3><a class="anchor" href="#ephyra">Property-based differential testing with Ephyra</a></h3>
+                <p class="byline">
+                  <span class="badge">Property-based differential testing</span> Alperen Keleş (alpaylan) · 19–20 Dec ·
+                  <a href="https://github.com/datadog-labs/ephyra">Ephyra</a> ·
+                  <a href="https://github.com/anthropics/rattle/issues?q=is%3Aissue+author%3Aalpaylan">14 upstream issues</a>
+                </p>
+                <p>
+                  Keleş tested Rattle’s release compiler against <code>rustc</code> using Datadog Labs’ property-based
+                  testing framework Ephyra, filing 14 locally reproduced issues (each noting AI-assisted report
+                  drafting). Each parser report pairs a refused input with passing local controls, and most trace the
+                  refusal to a specific rule in <code>Grammar/*.antt</code> and its parser counterpart. Six issues expose defects inside
+                  the proved file and body grammar—including a Rattle-specific <code>.rt</code> contract-clause
+                  interaction (<a href="https://github.com/anthropics/rattle/issues/283">#283</a>) and a file-level path
+                  rule (<a href="https://github.com/anthropics/rattle/issues/347">#347</a>)—while four expose
+                  <code>macro_rules!</code> fragment-matching failures where the expander’s helper
+                  (<code>parse_piece</code>) lies outside proved file/body equivalence.
+                </p>
+                <p>
+                  The remaining four of the 14 issues lie outside <code>Grammar.antt</code>: two pre-parse/expansion
+                  bugs (<a href="https://github.com/anthropics/rattle/issues/145">#145</a> boolean attribute values in
+                  attribute erasure; <a href="https://github.com/anthropics/rattle/issues/282">#282</a>
+                  <code>let ..=1 = 2</code> in <code>$s:stmt</code> expansion) and two <code>antt-text</code>
+                  <code>Copier</code>/<code>Printer</code> mismatches
+                  (<a href="https://github.com/anthropics/rattle/issues/247">#247</a>,
+                  <a href="https://github.com/anthropics/rattle/issues/248">#248</a>), which Keleş noted affect only
+                  library callers of <code>antt_text::copy</code> and no verdict.
+                </p>
+                <table class="cases">
+                  <caption>Ten parser issues filed by Alperen Keleş (19–20 December 2026), grouped by proof boundary</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Issue and input</th>
+                      <th scope="col">Grammar mechanism and controls</th>
+                      <th scope="col">Boundary and disposition</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <th scope="row">
+                        <a href="https://github.com/anthropics/rattle/issues/144">#144</a> hinted <code>async</code>
+                        closures (19 Dec)
+                      </th>
+                      <td data-label="Grammar mechanism and controls">
+                        In
+                        <a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/third_party/rust/compiler/syntax/specs/Grammar/Expressions.antt#L269-L270"><code>Expressions.antt</code></a>,
+                        <code>keyword_expr</code> accepts only <code>|</code>, <code>||</code>, or <code>move</code>
+                        after a <a href="#term-hint">hint</a>, omitting <code>async</code>. Unhinted
+                        <code>async || 0</code> and hinted <code>|| 0</code> parse.
+                      </td>
+                      <td data-label="Boundary and disposition">
+                        File/body grammar. Reproduced by <a href="#roundtrip"><code>rattle-roundtrip</code></a>; fixed
+                        in <a href="#term-open-rattle">Open Rattle</a>
+                        <a href="https://github.com/openrattleorg/rattle/pull/622">#622</a>; see upstream
+                        <a href="https://github.com/anthropics/rattle/pull/320">#320</a>.
+                      </td>
+                    </tr>
+                    <tr>
+                      <th scope="row">
+                        <a href="https://github.com/anthropics/rattle/issues/146">#146</a>
+                        <code>impl &lt;T as Trait&gt;::Assoc {}</code> (19 Dec)
+                      </th>
+                      <td data-label="Grammar mechanism and controls">
+                        In
+                        <a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/compiler/syntax/specs/Grammar/Items.antt#L148-L154"><code>Items.antt</code></a>,
+                        <code>impl</code> unconditionally calls <code>generics</code>, reading any <code>&lt;</code>
+                        after <code>impl</code> as generic parameters. <code>impl&lt;T&gt; &lt;T as X&gt;::V {}</code>
+                        parses; <code>rustc</code>’s parser accepts the bare form before rejecting it later (E0118).
+                      </td>
+                      <td data-label="Boundary and disposition">
+                        File/body grammar. Reproduced by <a href="#roundtrip"><code>rattle-roundtrip</code></a>; fixed
+                        in Open Rattle <a href="https://github.com/openrattleorg/rattle/pull/424">#424</a>
+                        (<a href="https://github.com/openrattleorg/rattle/issues/425">#425</a> noted
+                        <a href="#term-stale">stale proof scripts</a>, followed by
+                        <a href="https://github.com/openrattleorg/rattle/pull/656">#656</a>).
+                      </td>
+                    </tr>
+                    <tr>
+                      <th scope="row">
+                        <a href="https://github.com/anthropics/rattle/issues/245">#245</a> bare
+                        <code>break</code>/<code>return</code>,
+                        <a href="https://github.com/anthropics/rattle/issues/246">#246</a> open ranges (19 Dec)
+                      </th>
+                      <td data-label="Grammar mechanism and controls">
+                        <code>break as u8</code>, <code>return.clone()</code>, <code>|| .. .clone()</code>, and
+                        <code>x = 1.. == ()</code> fail, while parenthesized controls parse. In
+                        <a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/third_party/rust/compiler/syntax/specs/Grammar/Expressions.antt#L74-L87"><code>Expressions.antt</code></a>,
+                        <code>maybe_operand</code> stops only at delimiters, not before infix or suffix operators.
+                      </td>
+                      <td data-label="Boundary and disposition">
+                        File/body grammar. Explicitly noted as missed by
+                        <a href="#roundtrip"><code>rattle-roundtrip</code></a>’s single-spelling printer.
+                        sachinsharma3191 proposed unbuilt upstream
+                        <a href="https://github.com/anthropics/rattle/pull/311">#311</a> for #246 (20 Dec).
+                      </td>
+                    </tr>
+                    <tr>
+                      <th scope="row">
+                        <a href="https://github.com/anthropics/rattle/issues/283">#283</a>
+                        <code>-&gt; &amp;pin total_if</code> (20 Dec)
+                      </th>
+                      <td data-label="Grammar mechanism and controls">
+                        A reference to a type named <code>pin</code> before Rattle’s conditional-termination clause
+                        <code>total_if</code> (or <code>always</code>) is misread as a pinned reference
+                        (<code>&amp;pin const/mut</code>). In
+                        <a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/compiler/syntax/specs/Grammar/Words.antt#L32-L40"><code>Words.antt</code></a>,
+                        <code>at_pin</code> matches <code>pin</code> before any <code>Identifier</code>, so
+                        <a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/compiler/syntax/specs/Grammar/Words.antt#L79-L80"><code>borrow_access</code></a>
+                        demands <code>const</code> or <code>mut</code>. Controls with <code>requires</code> or another
+                        type name parse.
+                      </td>
+                      <td data-label="Boundary and disposition">
+                        File/body grammar (<code>.rt</code> contract syntax). sachinsharma3191 proposed unbuilt upstream
+                        <a href="https://github.com/anthropics/rattle/pull/308">#308</a> (20 Dec).
+                      </td>
+                    </tr>
+                    <tr>
+                      <th scope="row">
+                        <a href="https://github.com/anthropics/rattle/issues/347">#347</a> parenthesized
+                        <code>::( .. )</code> args (20 Dec)
+                      </th>
+                      <td data-label="Grammar mechanism and controls">
+                        <code>&amp;dyn Fn::(u8) -&gt; u8</code> and <code>m!(k :: ( a ))</code> fail while dropping
+                        <code>::</code> parses. In
+                        <a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/compiler/syntax/specs/Grammar/Types.antt#L110-L121"><code>Types.antt</code></a>,
+                        <code>segment</code> allows <code>( .. )</code> directly after a type name or angle arguments,
+                        never after <code>::</code> (which accepts only <code>&lt;</code>); <code>rustc</code> accepts
+                        both direct type signatures and macro calls.
+                      </td>
+                      <td data-label="Boundary and disposition">
+                        File/body grammar (also triggered in macro arguments). Open upstream through 21 Dec.
+                      </td>
+                    </tr>
+                    <tr>
+                      <th scope="row">
+                        <a href="https://github.com/anthropics/rattle/issues/289">#289</a> <code>m!(k :: { x })</code>,
+                        <a href="https://github.com/anthropics/rattle/issues/314">#314</a> <code>m!(&lt;=)</code>,
+                        <a href="https://github.com/anthropics/rattle/issues/325">#325</a> <code>m!(a .. b = 1)</code>
+                        (20 Dec)
+                      </th>
+                      <td data-label="Grammar mechanism and controls">
+                        In <code>macro_rules!</code>, when an earlier arm’s fragment matcher (<code>$x:expr</code>,
+                        <code>$x:ty</code>, <code>$x:pat</code>) fails on these inputs, <code>rustc</code> falls through
+                        to later arms whereas Rattle aborts the whole call:
+                        <a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/compiler/syntax/specs/Grammar/Types.antt#L125-L127"><code>Types.antt</code></a>
+                        consumes any <code>::</code> via <code>each_after</code> (#289) and matches single-byte
+                        <code>&lt;</code> (shared with
+                        <a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/compiler/syntax/specs/Grammar/Words.antt#L26-L27"><code>at_path</code></a>)
+                        on <code>&lt;=</code> and <code>&lt;&lt;=</code> (#314);
+                        <a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/third_party/rust/compiler/syntax/specs/Grammar/Expressions.antt#L89-L94"><code>range</code></a>
+                        fails the input before assignment operators (#325).
+                      </td>
+                      <td data-label="Boundary and disposition">
+                        Grammar rules invoked via macro fragments (<code>parse_piece</code> and expansion sit outside
+                        proved file/body equivalence). sachinsharma3191 proposed unbuilt upstream
+                        <a href="https://github.com/anthropics/rattle/pull/310">#310</a> for #289 (20 Dec).
+                      </td>
+                    </tr>
+                    <tr>
+                      <th scope="row">
+                        <a href="https://github.com/anthropics/rattle/issues/315">#315</a> forwarded
+                        <code>$e:expr</code> in <code>$p:pat</code> (20 Dec)
+                      </th>
+                      <td data-label="Grammar mechanism and controls">
+                        Passing <code>[1]</code> or <code>1 + 1</code> from an <code>$e:expr</code> arm into a
+                        <code>$p:pat</code> matcher fails, while literals, paths, and direct tokens pass.
+                        <a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/compiler/syntax/specs/Grammar/Patterns.antt#L100-L101"><code>Patterns.antt</code></a>
+                        and <code>constant_fragment</code> in <code>patterns.rt</code> restrict expression fragments in
+                        patterns to paths and literals.
+                      </td>
+                      <td data-label="Boundary and disposition">
+                        Macro-fragment boundary (outside proved file/body equivalence). Open upstream through 21 Dec.
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+                <p class="limit">
+                  <b>Evidence and limits.</b> Keleş did not publish a Rattle-specific Ephyra harness, generator, or
+                  trial count, so coverage beyond the 14 filed issues is unmeasured. All 14 cases were reproduced
+                  locally by the author; #144 and #146 received independent reproduction in
+                  <a href="#roundtrip"><code>rattle-roundtrip</code></a> and proved fixes in Open Rattle. Macro
+                  fragment matching lies outside Rattle’s proved file/body parser theorem even where the underlying rule
+                  appears in <code>Grammar/*.antt</code>. No evidence indicates that Keleş audited application contracts
+                  in <code>zlib</code>, <code>exprc</code>, or the ray tracer.
+                </p>
+              </article>
+
               <article id="roundtrip">
                 <h3><a class="anchor" href="#roundtrip">Round-trip testing and a type-parser proof</a></h3>
                 <p class="byline">
@@ -1020,7 +1209,7 @@
                   <a href="#term-hint">hint</a> such as <code>#[allow(x)]</code> at every syntactic position where the
                   grammar accepts one, specifically to catch mishandled attributes). After reading two follow-up issue
                   reports—<a href="https://github.com/anthropics/rattle/issues/92">#92</a> (a block containing only an
-                  inner hint, <code>{ #![allow(x)] }</code>) and
+                  inner hint, <code>{ #![allow(x)] }</code>) and <a href="#ephyra">Keleş’s</a>
                   <a href="https://github.com/anthropics/rattle/issues/144">#144</a> (a hint before an
                   <code>async</code> closure, <code>#[inline] async || 0</code>)—the author added those two hint
                   positions to the printer, so those two reproductions were guided rather than blind. The driver
@@ -1094,8 +1283,9 @@
                   Those raw failure counts do not represent 797 or 2,593 separate bugs: pairwise tree enumeration
                   multiplies each broken grammar rule across hundreds of contexts. Every released-grammar failure falls
                   into <b>11 root causes</b>: nine reproduce previously filed parser issues—the three in
-                  <a href="https://github.com/anthropics/rattle/issues/53">#53</a> plus six follow-up issues
-                  (<a href="#parserfollow">#92–#95, #144, and #146</a>, detailed in the table below)—while two were
+                  <a href="https://github.com/anthropics/rattle/issues/53">#53</a>, four follow-up issues from jimicze
+                  (<a href="#parserfollow">#92–#95</a>), and two from Keleş (<a href="#ephyra">#144 and #146</a>; the
+                  project credits both jimicze and alpaylan)—while two were
                   newly discovered refusals: <code>struct S(pin &amp;u8);</code> (a pinned tuple field whose type starts
                   without a name) and <code>impl ! {}</code> (an impl for the never type). Likewise, the 24–25 residual
                   failures under <code>spec.patch</code> are mostly deliberate ambiguities or invalid Rust syntax rather
@@ -1144,8 +1334,9 @@
                   hint names or contents that <code>Print.antt</code> holds constant. More fundamentally, round-trip
                   testing checks completeness only: it cannot catch an edit that makes the grammar accept extra invalid
                   text, and a single-spelling printer misses bugs in alternate surface spellings (for example,
-                  <code>Print.antt</code> always writes <code>(break) as u8</code>, missing the refusal of
-                  unparenthesized <code>break as u8</code> in #245). Those 81 misses are not classified as semantically
+                  <code>Print.antt</code> always writes <code>(break) as u8</code>, missing the refusals of
+                  unparenthesized <code>break as u8</code> and open ranges in
+                  <a href="#ephyra">Keleş’s #245 and #246</a>). Those 81 misses are not classified as semantically
                   equivalent, and the script defaults to subsampling unless run in full.
                 </p>
                 <p class="limit">
@@ -1203,11 +1394,16 @@
               <article id="parserfollow">
                 <h3><a class="anchor" href="#parserfollow">Follow-up grammar audits and repair tracks</a></h3>
                 <p class="byline">
-                  <span class="badge">Follow-up audits &amp; patches</span> jimicze · 19 Dec · alpaylan · 19–20 Dec ·
+                  <span class="badge">Follow-up audits &amp; patches</span> jimicze · 19 Dec · Sergey Romanov · 19 Dec ·
                   community patches through 21 Dec
                 </p>
+                <p>
+                  Alongside <a href="#ephyra">Keleş’s Ephyra campaign</a>, two other contributors reported five further
+                  parser and literal discrepancies, and community contributors opened repair tracks across upstream and
+                  <a href="#term-open-rattle">Open Rattle</a>.
+                </p>
                 <table class="cases">
-                  <caption>Follow-up grammar audits through 21 December 2026 and patch status</caption>
+                  <caption>Additional grammar audits through 21 December 2026 and patch status</caption>
                   <thead>
                     <tr>
                       <th scope="col">Finding and report</th>
@@ -1252,67 +1448,6 @@
                         <a href="https://github.com/openrattleorg/rattle/issues/114">#114</a> (#95) stayed open.
                         <a href="https://github.com/anthropics/rattle/pull/331">Upstream #331</a> ran runtime tests
                         without manual proof targets.
-                      </td>
-                    </tr>
-                    <tr>
-                      <th scope="row">
-                        <a href="https://github.com/anthropics/rattle/issues/144">#144</a> hinted async closures,
-                        <a href="https://github.com/anthropics/rattle/issues/146">#146</a> projected-type impls
-                      </th>
-                      <td data-label="Method and boundary">
-                        alpaylan used Ephyra (Datadog’s automated property-based test generator) with local
-                        <code>rustc</code> controls. Post-hint rules omit <code>async</code> closures, and
-                        <code>impl</code> rules confuse <code>&lt;T as Trait&gt;::Assoc</code> with generic parameters.
-                      </td>
-                      <td data-label="Disposition">
-                        Open Rattle <a href="https://github.com/openrattleorg/rattle/pull/622">#622</a> and
-                        <a href="https://github.com/openrattleorg/rattle/pull/424">#424</a> merged.
-                        <a href="https://github.com/openrattleorg/rattle/issues/425">#425</a> noted
-                        <a href="#term-stale">stale proof scripts</a> after #424, followed by
-                        <a href="https://github.com/openrattleorg/rattle/pull/656">#656</a>. See upstream
-                        <a href="https://github.com/anthropics/rattle/pull/320">#320</a>.
-                      </td>
-                    </tr>
-                    <tr>
-                      <th scope="row">
-                        alpaylan: <a href="https://github.com/anthropics/rattle/issues/245">#245</a>,
-                        <a href="https://github.com/anthropics/rattle/issues/246">#246</a> operands (19 Dec),
-                        <a href="https://github.com/anthropics/rattle/issues/283">#283</a> <code>&amp;pin</code> (20
-                        Dec)
-                      </th>
-                      <td data-label="Method and boundary">
-                        Casts after bare <code>break</code> (<code>break as u8</code>), suffixes after open ranges, and
-                        <code>&amp;pin total_if</code> (a type named <code>pin</code> before Rattle’s
-                        conditional-termination clause <code>total_if</code>, misread as a pinned reference
-                        <code>&amp;pin const/mut</code>) have accepted near-neighbors traced to operand and type
-                        lookahead.
-                      </td>
-                      <td data-label="Disposition">
-                        sachinsharma3191 proposed unbuilt upstream
-                        <a href="https://github.com/anthropics/rattle/pull/308">#308</a> (<code>&amp;pin</code>) and
-                        <a href="https://github.com/anthropics/rattle/pull/311">#311</a> (range) on 20 Dec. The
-                        round-trip printer misses #245 and #246.
-                      </td>
-                    </tr>
-                    <tr>
-                      <th scope="row">
-                        Macro fragments (20 Dec): <a href="https://github.com/anthropics/rattle/issues/289">#289</a>,
-                        <a href="https://github.com/anthropics/rattle/issues/314">#314</a>,
-                        <a href="https://github.com/anthropics/rattle/issues/315">#315</a>,
-                        <a href="https://github.com/anthropics/rattle/issues/325">#325</a>,
-                        <a href="https://github.com/anthropics/rattle/issues/347">#347</a>
-                      </th>
-                      <td data-label="Method and boundary">
-                        In <code>macro_rules!</code>, when an earlier arm’s fragment matcher (<code>$x:expr</code>,
-                        <code>$x:ty</code>, <code>$x:pat</code>) sees inputs such as <code>k :: {x}</code>,
-                        <code>&lt;=</code>, or a range before <code>=</code>, <code>rustc</code> lets the arm fail and
-                        fall through to later arms. alpaylan showed Rattle aborts the entire macro call with a syntax
-                        error, blocking fallback arms.
-                      </td>
-                      <td data-label="Disposition">
-                        Clearer where a grammar predicate is named. Macro-fragment matching helpers sit outside Rattle’s
-                        proved file/body/expansion equivalence theorem. sachinsharma3191 proposed unbuilt upstream
-                        <a href="https://github.com/anthropics/rattle/pull/310">#310</a> (20 Dec).
                       </td>
                     </tr>
                     <tr>
@@ -3360,7 +3495,7 @@
     <footer>
         <div class="wrap">
             <p>
-              <b>This report and its HTML webpage are AI-generated.</b><br>The report links to 247 distinct source
+              <b>This report and its HTML webpage are AI-generated.</b><br>The report links to 263 distinct source
               locations. <a href="#scope">Coverage and limits (§09)</a>
             </p>
             <a class="back" href="#top">↑ Back to top</a>
