@@ -17,7 +17,8 @@ import qualified Data.Text as T
 import qualified Text.BibTeX.Entry as BibEntry
 import           Text.Pandoc.Definition
                    (Pandoc(..), Block(..), Inline(..), Format(..)
-                   , Caption(..), Citation(..), CitationMode(..), nullMeta)
+                   , Caption(..), Citation(..), CitationMode(..), nullAttr, nullMeta)
+import           Text.Pandoc.Walk (query)
 import           Courses
 import           Posts
 import           Publications
@@ -50,7 +51,7 @@ main = defaultMain $ testGroup "site"
         [ postDateTests, postMetaTests, postSortTests, postMathTests
         , postAlectryonDetectTests, postAlectryonConfigTests
         , postRocqTests, postAlectryonTests, postCrossRefTests, postSyntaxTests ]
-    , testGroup "Prose" [ proseTests ]
+    , testGroup "Prose" [ proseTests, aiNotesTests ]
     ]
 
 venueTests :: TestTree
@@ -551,6 +552,34 @@ proseTests = testGroup "bold renders as <b>"
                        , Emph [Str "hi"]
                        , RawInline (Format "html") "</b>" ] ]
     ]
+
+aiNotesTests :: TestTree
+aiNotesTests = testGroup "AI Notes"
+    [ testCase "jump links follow the authored group order and IDs" $
+        jumps @?= [("watch", "Talks"), ("read", "Posts")]
+    , testCase "title and credit links survive alongside the entry permalinks" $
+        query links notes @?= ["https://example.org/video", "#talk",
+                               "https://example.org/series", "#essay", "#next"]
+    , testCase "only annotated entries have prose, ending at the next entry" $
+        query commentary notes @?= [[first, second], [third]]
+    ]
+  where
+    first  = Para [Str "One"]
+    second = Para [Str "Two"]
+    third  = Para [Str "Three"]
+    (jumps, notes) = aiNotesTransform $ Pandoc nullMeta
+        [ Header 2 ("watch", [], []) [Str "Talks"]
+        , Header 3 ("talk", [], []) [Link nullAttr [Str "Video"] ("https://example.org/video", "")]
+        , Para [Emph [Str "Speaker", Space, Link nullAttr [Str "Series"] ("https://example.org/series", "")]]
+        , Header 2 ("read", [], []) [Str "Posts"]
+        , Header 3 ("essay", [], []) [Str "Essay"]
+        , Para [Emph [Str "Author"]], first, second
+        , Header 3 ("next", [], []) [Str "Next"]
+        , third ]
+    links (Link _ _ (url, _)) = [url]
+    links _ = []
+    commentary (Div (_, classes, _) body) | "post-body" `elem` classes = [body]
+    commentary _ = []
 
 talkPipelineTests :: TestTree
 talkPipelineTests = testGroup "parseTalks on the real talks.yaml"

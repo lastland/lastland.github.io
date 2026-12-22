@@ -15,7 +15,7 @@ import           Skylighting (SyntaxMap)
 import           System.FilePath ((</>))
 import           Talks
 import           Text.Pandoc.Definition (Pandoc)
-import           Text.Pandoc.Options (WriterOptions)
+import           Text.Pandoc.Options (WriterOptions, writerSectionDivs)
 
 
 --------------------------------------------------------------------------------
@@ -49,6 +49,7 @@ loadNavContext = do
                 else return "true")
         <> locationField "teachingnav" ("courses/" `isPrefixOf`)
         <> locationField "publicationsnav" (== "publication.html")
+        <> locationField "ainotesnav" (== "ai-notes.md")
         <> locationField "blognav" (\path -> path == "blog.html" || "posts/" `isPrefixOf` path)
   where
     locationField key matches = field key $ \item ->
@@ -201,10 +202,18 @@ loadPostMeta ident = do
   where
     named msg = "post " ++ toFilePath ident ++ ": " ++ msg
 
--- A field per template key. date/isodate/description come from the validated
--- front matter; hasmath is presence-based ($if(hasmath)$ gates the KaTeX
--- assets in default.html), and hasalectryon likewise gates the Alectryon
--- stylesheet — both mirroring paperContext's field + noResult style.
+-- Posts and AI Notes load the pinned KaTeX assets only for rendered math.
+mathContext :: Context String
+mathContext = mconcat
+    [ field "hasmath" $ \item ->
+        if postHasMath (itemBody item)
+            then return "true"
+            else noResult "page has no math"
+    , constField "katexversion" katexVersion
+    ]
+
+-- date/isodate/description come from the validated front matter;
+-- hasalectryon gates the Alectryon stylesheet in default.html.
 postContext :: Context String
 postContext = mconcat
     [ field "date" $ \item ->
@@ -213,10 +222,6 @@ postContext = mconcat
         show . postDate <$> loadPostMeta (itemIdentifier item)
     , field "description" $ \item ->
         postDescription <$> loadPostMeta (itemIdentifier item)
-    , field "hasmath" $ \item ->
-        if postHasMath (itemBody item)
-            then return "true"
-            else noResult "post has no math"
     , field "hasalectryon" $ \item ->
         if postHasAlectryon (itemBody item)
             then return "true"
@@ -255,13 +260,9 @@ feedConfiguration = FeedConfiguration
     , feedRoot        = siteRoot
     }
 
--- Context a post page is rendered with (post.html and the default.html
--- wrap). katexversion is the Posts module's pin, interpolated by
--- default.html into the KaTeX CDN tags so the version lives in one place.
+-- Context for both post.html and the default.html wrap.
 postCtx :: Context String
-postCtx = postContext
-    <> constField "katexversion" katexVersion
-    <> defaultContext
+postCtx = postContext <> mathContext <> defaultContext
 
 --------------------------------------------------------------------------------
 
@@ -328,6 +329,36 @@ alectryonPostPage wopt alectryonOpts cacheFile args pandoc = do
                      Alectryon.rawHTML pre
     let webHtml = writePandocWith wopt (pandoc { itemBody = annotated })
     wrapPostPage webHtml
+
+--------------------------------------------------------------------------------
+-- AI Notes is one page. Its Markdown headings supply both the jump links
+-- and the source cards, in the order they appear in the file.
+
+aiNotesCompiler :: SyntaxMap -> Compiler (Item String)
+aiNotesCompiler syntaxes = do
+    navigation <- loadNavContext
+    doc <- getResourceBody >>= readPandocWith defaultHakyllReaderOptions
+    title <- getMetadataField' (itemIdentifier doc) "title"
+    description <- getMetadataField' (itemIdentifier doc) "description"
+    let (jumps, notes) = aiNotesTransform (normalizeRocq (itemBody doc))
+        wopt = (postWriterOptions defaultHakyllWriterOptions syntaxes)
+            { writerSectionDivs = True }
+        page = writePandocWith wopt (doc { itemBody = notes })
+        notesCtx = listField "formats" jumpContext (mapM makeItem jumps)
+            <> bodyField "body" <> mapContext escapeHtml metadataField
+        pageCtx = constField "title" (escapeHtml title ++ " — Yao Li")
+            <> constField "metadescription" (escapeHtml description)
+            <> mathContext <> navigation <> defaultContext
+    loadAndApplyTemplate "templates/ai-notes.html" notesCtx page
+        >>= loadAndApplyTemplate "templates/default.html" pageCtx
+        >>= relativizeUrls
+  where
+    jumpContext = mconcat
+        [ field "anchor" (return . escapeHtml . fst . itemBody)
+        , field "label" (return . escapeHtml . snd . itemBody)
+        , field "icon" $ \item -> return $
+            if fst (itemBody item) == "talks" then "camera-video-fill" else "file-earmark-text"
+        ]
 
 --------------------------------------------------------------------------------
 
@@ -416,6 +447,10 @@ main = do
             route idRoute
             compile $ renderPage pubsContext
 
+        match "ai-notes.md" $ do
+            route $ setExtension "html"
+            compile $ aiNotesCompiler postSyntaxes
+
         match "blog.html" $ do
             route idRoute
             compile $ do
@@ -432,7 +467,7 @@ main = do
                 renderAtom feedConfiguration postCtx posts
 
         -- Sitemap and robots.txt, created like the feed: the sitemap lists
-        -- the canonical public pages only — home, blog, publications, every
+        -- the canonical public pages only — home, blog, publications, AI Notes, every
         -- course page, published posts — mirroring the order of the pages
         -- that list them. Drafts (unlisted and noindex), the feed, the
         -- copied assets, and the deliberately unlinked mysteries apps stay
@@ -443,7 +478,7 @@ main = do
                 courses <- sortCourses =<< loadAllStrings "courses/*"
                 posts   <- sortPosts =<< publishedPosts =<< loadAllStrings "posts/*"
                 urls    <- mapM routeUrl $
-                    [ "index.html", "blog.html", "publication.html" ]
+                    [ "index.html", "blog.html", "publication.html", "ai-notes.md" ]
                         ++ map itemIdentifier courses
                         ++ map itemIdentifier posts
                 makeItem (sitemapXml urls)

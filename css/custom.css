@@ -376,6 +376,7 @@ h1, h2, h3, h4, h5, h6 {
 /* Display surfaces use the serif; body surfaces use the grotesque */
 .section-header,
 .hero-name,
+.ai-notes .level2 > h2,
 .display-1, .display-2, .display-3, .display-4, .display-5, .display-6 {
     font-family: var(--font-display);
     font-weight: 400;
@@ -892,7 +893,8 @@ a.icon-link:focus-visible {
 }
 
 /* Section Header */
-.section-header {
+.section-header,
+.ai-notes .level2 > h2 {
     /* Instrument Serif ships only weight 400 — a heavier value would be
        browser-synthesized fake bold; presence comes from size instead */
     font-weight: 400;
@@ -914,7 +916,7 @@ main > .container > section {
 }
 
 @media (max-width: 768px) {
-    .section-header { font-size: var(--fs-2xl); }
+    .section-header, .ai-notes .level2 > h2 { font-size: var(--fs-2xl); }
 }
 
 .row.g-4 {
@@ -2070,6 +2072,130 @@ a.pub-res {
         padding-left: var(--space-4);
         margin-left: 0;
     }
+}
+
+/* AI Notes: Pandoc turns ## and ### into nested sections. */
+.ai-notes {
+    max-width: var(--measure-wide);
+    margin: 0 auto;
+    padding-top: var(--space-5);
+}
+
+.ai-notes .hero-research,
+.notes-info p,
+.notes-about p,
+.ai-notes .level3 > h3 {
+    text-wrap: balance;
+}
+
+.notes-info p,
+.notes-about p,
+.ai-notes .level3 > p {
+    color: var(--text-light);
+    font-size: var(--text-meta);
+    margin: 0;
+}
+
+.ai-notes p a {
+    text-decoration: underline;
+    text-underline-offset: var(--underline-offset);
+}
+
+.notes-info,
+.notes-about {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+}
+
+.ai-notes .level2 { margin-top: var(--space-6); }
+
+.ai-notes .level2 > h2 {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    margin-bottom: var(--space-4);
+}
+
+.ai-notes .level2 > h2::after {
+    content: "";
+    flex: 1;
+    border-top: var(--hairline) solid var(--border);
+}
+
+.ai-notes .level3 {
+    margin-top: var(--space-4);
+    padding: var(--space-5);
+    border-color: var(--border);
+    overflow-wrap: anywhere;
+}
+
+.ai-notes .level3:target { border-color: var(--accent); }
+.ai-notes .level3 > p { text-wrap: pretty; }
+
+.ai-notes .level3 > h3 {
+    margin: 0 var(--space-6) var(--space-2) 0;
+    font-size: var(--text-title);
+    line-height: 1.4;
+}
+
+.ai-notes .level3 > h3 a {
+    color: inherit;
+    font-weight: inherit;
+    text-underline-offset: var(--underline-offset);
+}
+
+.ai-notes .level3 > h3 a::after {
+    content: "\00a0↗" / "";
+    color: var(--accent-dark);
+    font-size: var(--fs-base);
+}
+
+.ai-notes .notes-permalink {
+    position: absolute;
+    top: var(--space-3);
+    right: var(--space-3);
+    display: grid;
+    place-items: center;
+    width: var(--touch-target);
+    height: var(--touch-target);
+    color: var(--text-muted);
+    border-radius: var(--radius);
+}
+
+.notes-permalink:is(:hover, :focus-visible) {
+    background: var(--bg-alt);
+    text-decoration: none;
+}
+
+.ai-notes .post-body {
+    max-width: var(--measure);
+    margin-top: var(--space-4);
+    padding-left: var(--space-4);
+    border-left: var(--rule-accent) solid var(--accent);
+    font-size: var(--fs-prose);
+}
+
+.ai-notes .post-body > :last-child { margin-bottom: 0; }
+
+.notes-about {
+    margin-top: var(--space-6);
+    padding: var(--space-5) 0;
+    border-top: var(--hairline) solid var(--border);
+}
+
+.notes-author {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: var(--fs-xl);
+    font-weight: 400;
+}
+
+@media (max-width: 576px) {
+    .ai-notes .level3 { padding: var(--space-4); }
+    .ai-notes .notes-permalink { top: var(--space-1); right: var(--space-1); }
 }
 
 /* ============================================================

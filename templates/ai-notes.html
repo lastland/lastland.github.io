@@ -1,0 +1,33 @@
+<article class="ai-notes">
+    <header class="hero">
+        <h1 class="hero-name">$title$</h1>
+        <p class="hero-research">$description$</p>
+        <div class="notes-info">
+            <p>Collected by <a href="/index.html#home">Yao Li</a>$if(updated)$ · Updated $updated$$endif$</p>
+            <nav class="d-flex flex-wrap gap-2" aria-label="On this page">
+                $for(formats)$
+                <a class="contact-link" href="#$anchor$">
+                    <svg class="icon" aria-hidden="true"><use href="/images/icons.svg#$icon$"/></svg>
+                    $label$
+                </a>
+                $endfor$
+            </nav>
+        </div>
+    </header>
+
+    $body$
+
+    <footer class="notes-about">
+        <div>
+            <a class="notes-author" href="/index.html#home">Yao Li</a>
+            <p>Assistant Professor of Computer Science at Portland State University</p>
+        </div>
+        <div class="d-flex align-items-center gap-3">
+            <a class="text-link" href="/index.html#research">Research</a>
+            <a class="contact-link" href="mailto:liyao@pdx.edu" aria-label="Email Yao Li">
+                <svg class="icon" aria-hidden="true"><use href="/images/icons.svg#envelope-fill"/></svg>
+                Email
+            </a>
+        </div>
+    </footer>
+</article>

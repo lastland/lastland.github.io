@@ -3,7 +3,7 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <meta name="description" content="Yao Li (李垚), Ph.D. - Assistant Professor at Portland State University">
+        <meta name="description" content="$if(metadescription)$$metadescription$$else$Yao Li (李垚), Ph.D. - Assistant Professor at Portland State University$endif$">
         $if(noindex)$
         <meta name="robots" content="noindex">
         $endif$
@@ -47,6 +47,7 @@
                         <li><a class="site-nav-link$if(teachingnav)$ is-active$endif$" href="$navLinkPrefix$#teaching" data-target="teaching"$if(teachingnav)$ aria-current="location"$endif$>Teaching</a></li>
                         <li><a class="site-nav-link$if(publicationsnav)$ is-active$endif$" href="$navLinkPrefix$#publications" data-target="publications"$if(publicationsnav)$ aria-current="location"$endif$>Publications</a></li>
                         <li><a class="site-nav-link" href="$navLinkPrefix$#service" data-target="service">Service</a></li>
+                        <li><a class="site-nav-link$if(ainotesnav)$ is-active$endif$" href="/ai-notes.html"$if(ainotesnav)$ aria-current="location"$endif$>AI Notes</a></li>
                         $if(hasposts)$<li><a class="site-nav-link$if(blognav)$ is-active$endif$" href="/blog.html"$if(blognav)$ aria-current="location"$endif$>Blog</a></li>$endif$
                         <li class="site-nav-toggle-item">
                             <button class="theme-toggle" id="theme-toggle" aria-label="Toggle dark mode" title="Toggle dark mode" aria-pressed="false">
