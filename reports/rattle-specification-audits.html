@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="A collection of published work on Rattle’s specifications by independent auditors and the Rattle team, through 21 December 2026.">
+    <meta name="description" content="What independent auditors and the Rattle team found about the specifications Anthropic shipped with Rattle, through 21 December 2026.">
     <title>Specification audits of Rattle</title>
     <script>
         try {
@@ -275,7 +275,7 @@
         #social thead th:first-child { width: 28%; }
         #social thead th:nth-child(2) { width: 6rem; }
         #social :is(th,td):nth-child(2) { text-align: right; font-variant-numeric: tabular-nums; }
-        :is(#ephyra,#parserfollow,#smaller,#search) thead th:first-child { width: 23%; }
+        :is(#ephyra,#parserfollow,#search) thead th:first-child { width: 23%; }
         :is(#cover,#ray,#variants) thead th:first-child { width: 32%; }
 
         /* Bar lengths encode counts; labels give the exact values without color. */
@@ -292,7 +292,6 @@
         .chart figcaption b { display: block; font-size: var(--fs-prose); color: var(--text); line-height: 1.35; margin-bottom: var(--space-1); }
         .plot { --label: 13rem; --number: 4rem; }
         .campaign { --label: 9rem; --number: 7rem; }
-        .pilot { --label: 16rem; }
         .bar {
             display: grid;
             grid-template-columns: var(--label) 1fr var(--number);
@@ -305,8 +304,6 @@
         .bar svg { display: block; width: 100%; height: .9rem; background: var(--track); fill: var(--primary); }
         .bar .cool { fill: var(--accent-cool-dark); }
         .bar .warm { fill: var(--accent-dark); }
-        .pilot svg { height: 1.25rem; }
-        .pilot path { stroke: var(--surface); stroke-width: .09; }
         .legend { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); margin-bottom: var(--space-3); font-size: var(--fs-sm); }
         .legend span::before { display: inline-block; content: ""; width: .8em; height: .8em; margin-right: .4em; background: var(--primary); }
         .legend .cool::before { background: var(--accent-cool-dark); }
@@ -437,8 +434,8 @@
             .table-scroll table { min-width: 0; }
             caption { position: static; }
             td, th { padding: 4pt; }
-            h2, h3, h4, summary, .scope, .tags, .byline, caption { break-after: avoid; }
-            tr, figure, dl > div, .limit, pre { break-inside: avoid; }
+            h2, h3, h3 + p, h4, summary, .scope, .tags, .byline, caption { break-after: avoid; }
+            tr, figure, dl > div, h3 + p, .limit, pre { break-inside: avoid; }
             p { widows: 3; orphans: 3; }
             svg, .legend { print-color-adjust: exact; }
         }
@@ -584,8 +581,8 @@
                     <div class="dateline"><span class="eyebrow">Research report</span> 17–21 December 2026</div>
                     <h1>Specification audits of <em>Rattle</em></h1>
                     <p class="lead">
-                      This report collects published work on Rattle’s specifications by independent auditors and the
-                      Rattle team.
+                      This report surveys what independent auditors and the Rattle team found about the specifications
+                      Anthropic shipped with Rattle.
                     </p>
                     <p class="release">Release under review
                         <a href="https://github.com/anthropics/rattle/commit/3237c1496bb7566637d2bacf51c67d8c984d4e56">anthropics/rattle@3237c1496</a>
@@ -599,7 +596,7 @@
                       verification.
                     </p>
                     <p>
-                      The report links to 263 distinct source locations. <a href="#scope">Coverage and limits (§09)</a>
+                      The report links to 209 distinct source locations. <a href="#scope">Coverage and limits (§07)</a>
                     </p>
                 </div>
             </div>
@@ -652,15 +649,6 @@
                       also lets edits verify.
                     </dd>
                 </div>
-                <div>
-                    <dt>Third-party errors and experiments</dt>
-                    <dd>
-                      Outside Anthropic’s release, <a href="#calendar">checking every date against a day-by-day counter</a>
-                      caught a year-zero error shared by a third-party calendar library and its specification. In
-                      <a href="#equiv">controlled experiments</a>, comparing outputs revealed which surviving edits
-                      changed behavior.
-                    </dd>
-                </div>
             </dl>
         </div>
         <nav aria-label="Contents">
@@ -676,10 +664,8 @@
                 <a href="#mutation"><span>03</span> Mutation survivors</a>
                 <a href="#state"><span>04</span> Omissions and assumptions</a>
                 <a href="#drift"><span>05</span> Contract change review</a>
-                <a href="#external"><span>06</span> Third-party Rattle code</a>
-                <a href="#controls"><span>07</span> Controlled experiments</a>
-                <a href="#first"><span>08</span> Anthropic’s checks</a>
-                <a href="#scope"><span>09</span> Coverage and limits</a>
+                <a href="#first"><span>06</span> Anthropic’s checks</a>
+                <a href="#scope"><span>07</span> Coverage and limits</a>
             </div>
             <a class="back" href="#top">↑ Back to top</a>
         </nav>
@@ -729,7 +715,7 @@
                             </p>
                         </li>
                         <li id="stage-mir">
-                            <div class="stage"><span class="status">AnTT-checked</span> <b>MIR obligations</b> <span class="refs"><a href="#helpers">§02</a><a href="#mutation">§03</a><a href="#state">§04</a><a href="#drift">§05</a><a href="#external">§06</a><a href="#controls">§07</a><a href="#first">§08</a></span></div>
+                            <div class="stage"><span class="status">AnTT-checked</span> <b>MIR obligations</b> <span class="refs"><a href="#helpers">§02</a><a href="#mutation">§03</a><a href="#state">§04</a><a href="#drift">§05</a><a href="#first">§06</a></span></div>
                             <p>
                               The program proof rules out undefined behavior under MIR semantics and establishes
                               <code>main</code>’s contract. For programs that call foreign code, the verdict stops at
@@ -739,7 +725,7 @@
                             </p>
                         </li>
                         <li id="stage-backend">
-                            <div class="stage"><span class="status">AnTT-checked</span> <b>Backend refinement</b> <span class="refs"><a href="#mutation">§03</a><a href="#first">§08</a></span></div>
+                            <div class="stage"><span class="status">AnTT-checked</span> <b>Backend refinement</b> <span class="refs"><a href="#mutation">§03</a><a href="#first">§06</a></span></div>
                             <p>
                               For a full verdict, the
                               <a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/compiler/backend/refinement/DETAILS.md#big-ideas">backend theorem</a>
@@ -749,7 +735,7 @@
                             </p>
                         </li>
                         <li id="stage-runtime">
-                            <div class="stage"><span class="status">Assumed</span> <b>x86-64 Linux</b> <span class="refs"><a href="#state">§04</a><a href="#first">§08</a></span></div>
+                            <div class="stage"><span class="status">Assumed</span> <b>x86-64 Linux</b> <span class="refs"><a href="#state">§04</a><a href="#first">§06</a></span></div>
                             <p>
                               Execution assumes that the processor and Linux behave as the proofs’ AnTT model allows.
                               Anthropic tests a separate Lean mirror of that x86-64 Linux model and assumes the two are
@@ -830,9 +816,8 @@
                         <dt>Over-rejection</dt>
                         <dd>
                           A specification rules out an intended input or a correct result. For example, Rattle’s formal
-                          grammar rejects intended syntax, and third-party <code>civil_time</code>’s lower bound
-                          excludes the true day counts for January and February of year zero.
-                          <span class="refs"><a href="#grammar">§01</a><a href="#external">§06</a></span>
+                          grammar rejects a valid character-literal match arm after a harmless attribute.
+                          <span class="refs"><a href="#grammar">§01</a></span>
                         </dd>
                     </div>
                     <div id="mode-underspec">
@@ -841,7 +826,7 @@
                           A contract leaves a property unconstrained or allows multiple results for the same input. That
                           freedom can be intentional, as in a compression heuristic, or can contradict the
                           documentation, as with the zlib match helpers.
-                          <span class="refs"><a href="#helpers">§02</a><a href="#mutation">§03</a><a href="#state">§04</a><a href="#external">§06</a><a href="#controls">§07</a></span>
+                          <span class="refs"><a href="#helpers">§02</a><a href="#mutation">§03</a><a href="#state">§04</a></span>
                         </dd>
                     </div>
                     <div id="mode-vacuity">
@@ -851,15 +836,17 @@
                           exempt every run, while narrower assumptions such as <code>writes_succeed</code> exclude only
                           failed writes from the theorem. Separately, a program that always aborts on resource limits
                           escapes its return postcondition, not invariants or ongoing I/O constraints.
-                          <span class="refs"><a href="#mutation">§03</a><a href="#drift">§05</a><a href="#first">§08</a></span>
+                          <span class="refs"><a href="#mutation">§03</a><a href="#drift">§05</a><a href="#first">§06</a></span>
                         </dd>
                     </div>
                     <div id="mode-shared">
-                        <dt>Implementation-fitted specs and shared mistakes</dt>
+                        <dt>Shared mistakes</dt>
                         <dd>
-                          When a specification repeats a faulty branch or constant from the implementation, the
-                          original code can verify while a repair fails. Shared structure alone does not show an error.
-                          <span class="refs"><a href="#external">§06</a><a href="#controls">§07</a></span>
+                          A proof of agreement cannot expose a mistake common to the implementation and the
+                          specification. Rattle’s parser and grammar share several such mistakes. The
+                          <a href="#max"><code>max</code> example</a> shows why similar code alone does not
+                          establish an error.
+                          <span class="refs"><a href="#grammar">§01</a></span>
                         </dd>
                     </div>
                     <div id="mode-binding">
@@ -868,7 +855,7 @@
                           Scoping or façade rules bind a name in a clause to a different value than a reader expects.
                           For example, <code>Some LIMIT</code> can bind a fresh variable instead of matching a constant,
                           and façade bugs can misbind names in nested lambdas or macro patterns.
-                          <span class="refs"><a href="#state">§04</a><a href="#first">§08</a></span>
+                          <span class="refs"><a href="#state">§04</a><a href="#first">§06</a></span>
                         </dd>
                     </div>
                     <div id="mode-blind-spots">
@@ -887,11 +874,16 @@
               <h2>Bugs shared by the parser and its grammar</h2>
               <div class="tags">
                 <p>Proof stage <a href="#stage-frontend">Source to MIR</a></p>
-                <p>Failure mode <a href="#mode-over-rejection">Over-rejection</a></p>
+                <p>Failure modes <a href="#mode-over-rejection">Over-rejection</a> <a href="#mode-shared">Shared mistakes</a></p>
               </div>
 
               <article id="search">
                 <h3><a class="anchor" href="#search">Three parser refusals and independent traces</a></h3>
+                <p>
+                  Independent traces confirmed that Rattle’s parser and grammar both reject a harmless attribute
+                  before <code>'a' =&gt;</code>, <code>trait Shown: spec {}</code>, and a target clause after
+                  <code>-&gt; impl Copy</code>. The proof of agreement holds despite all three errors.
+                </p>
                 <p class="byline">
                   <span class="badge">Differential search &amp; trace</span> Modestas Valauskas (modulovalue) · 18–19
                   Dec · <a href="https://github.com/anthropics/rattle/issues/53">Issue #53</a> ·
@@ -900,16 +892,13 @@
                 </p>
                 <p>
                   Rattle proves that its Rust parser returns the exact same AST—or refusal—as its formal grammar
-                  (<code>Grammar.antt</code>), across separate entry points in the
+                  (<code>Grammar.antt</code>) at two entry points in the
                   <a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/compiler/syntax/README.md">syntax contract</a>:
                   <code>Grammar.file</code> parses top-level items while skipping function bodies, and
                   <code>Grammar.body</code> parses each skipped body separately (nested items inside a body are skipped
-                  in turn and sent back to <code>Grammar.file</code>). Because that proof binds the parser to
-                  <code>Grammar.antt</code> rather than to author intent, any bug in the formal grammar ships in the
-                  verified parser. Comparing <code>Grammar.antt</code> against his own syntax specification by
-                  deterministic search, Valauskas found three refusals where inserting a harmless
-                  <a href="#term-hint">hint</a> (a skipped attribute such as <code>#[allow(unused)]</code>) or changing
-                  a trait bound’s position makes both the parser and its grammar reject valid syntax.
+                  in turn and sent back to <code>Grammar.file</code>). A mistake in the grammar therefore carries
+                  over to the verified parser. Valauskas found the examples below by systematically comparing
+                  <code>Grammar.antt</code> with his own syntax specification.
                 </p>
                 <table class="cases">
                   <caption>Parser refusals shared by Rattle’s release compiler and AnTT grammar</caption>
@@ -922,7 +911,7 @@
                   </thead>
                   <tbody>
                     <tr>
-                      <th scope="row">Hint before <code>'a' =&gt;</code> (e.g., <code>#[allow(...)] 'a' =&gt;</code>)</th>
+                      <th scope="row"><a href="#term-hint">Hint</a> before <code>'a' =&gt;</code> (e.g., <code>#[allow(unused)] 'a' =&gt;</code>)</th>
                       <td data-label="Passing control">
                         The same hint before <code>1 =&gt;</code> parses. Removing the hint before <code>'a' =&gt;</code>
                         also parses.
@@ -997,24 +986,28 @@
 
               <article id="ephyra">
                 <h3><a class="anchor" href="#ephyra">Property-based differential testing with Ephyra</a></h3>
+                <p>
+                  Of the 14 issues Keleş reproduced, six exposed defects in the grammar covered by Rattle’s parser
+                  proof. Four more affected macro fragment matching, which the proof does not cover, and four lay
+                  outside the grammar altogether. Independent tests confirmed two of the six grammar defects.
+                </p>
                 <p class="byline">
                   <span class="badge">Property-based differential testing</span> Alperen Keleş (alpaylan) · 19–20 Dec ·
                   <a href="https://github.com/datadog-labs/ephyra">Ephyra</a> ·
                   <a href="https://github.com/anthropics/rattle/issues?q=is%3Aissue+author%3Aalpaylan">14 upstream issues</a>
                 </p>
                 <p>
-                  Keleş tested Rattle’s release compiler against <code>rustc</code> using Datadog Labs’ property-based
-                  testing framework Ephyra, filing 14 locally reproduced issues (each noting AI-assisted report
-                  drafting). Each parser report pairs a refused input with passing local controls, and most trace the
-                  refusal to a specific rule in <code>Grammar/*.antt</code> and its parser counterpart. Six issues expose defects inside
-                  the proved file and body grammar—including a Rattle-specific <code>.rt</code> contract-clause
-                  interaction (<a href="https://github.com/anthropics/rattle/issues/283">#283</a>) and a file-level path
-                  rule (<a href="https://github.com/anthropics/rattle/issues/347">#347</a>)—while four expose
-                  <code>macro_rules!</code> fragment-matching failures where the expander’s helper
-                  (<code>parse_piece</code>) lies outside proved file/body equivalence.
+                  Keleş compared Rattle’s release compiler with <code>rustc</code> using Datadog Labs’ property-based
+                  testing framework Ephyra. Each parser report pairs a refused input with passing local controls,
+                  and most trace the refusal to a specific rule in <code>Grammar/*.antt</code> and its parser
+                  counterpart. The file and body grammar defects include a Rattle-specific <code>.rt</code>
+                  contract-clause interaction (<a href="https://github.com/anthropics/rattle/issues/283">#283</a>)
+                  and a file-level path rule (<a href="https://github.com/anthropics/rattle/issues/347">#347</a>).
+                  The <code>macro_rules!</code> cases invoke grammar rules through the expander’s
+                  <code>parse_piece</code> helper.
                 </p>
                 <p>
-                  The remaining four of the 14 issues lie outside <code>Grammar.antt</code>: two pre-parse/expansion
+                  The four issues outside <code>Grammar.antt</code> comprise two pre-parse/expansion
                   bugs (<a href="https://github.com/anthropics/rattle/issues/145">#145</a> boolean attribute values in
                   attribute erasure; <a href="https://github.com/anthropics/rattle/issues/282">#282</a>
                   <code>let ..=1 = 2</code> in <code>$s:stmt</code> expansion) and two <code>antt-text</code>
@@ -1173,17 +1166,19 @@
                 </table>
                 <p class="limit">
                   <b>Evidence and limits.</b> Keleş did not publish a Rattle-specific Ephyra harness, generator, or
-                  trial count, so coverage beyond the 14 filed issues is unmeasured. All 14 cases were reproduced
-                  locally by the author; #144 and #146 received independent reproduction in
-                  <a href="#roundtrip"><code>rattle-roundtrip</code></a> and proved fixes in Open Rattle. Macro
-                  fragment matching lies outside Rattle’s proved file/body parser theorem even where the underlying rule
-                  appears in <code>Grammar/*.antt</code>. No evidence indicates that Keleş audited application contracts
-                  in <code>zlib</code>, <code>exprc</code>, or the ray tracer.
+                  trial count, so coverage beyond the 14 filed issues is unmeasured. Each report notes AI-assisted
+                  drafting. Two cases, #144 and #146, received independent reproduction in
+                  <a href="#roundtrip"><code>rattle-roundtrip</code></a> and proved fixes in Open Rattle.
                 </p>
               </article>
 
               <article id="roundtrip">
                 <h3><a class="anchor" href="#roundtrip">Round-trip testing and a type-parser proof</a></h3>
+                <p>
+                  Of 99,298 syntax trees, 797 failed to round-trip through the released grammar without hints and
+                  2,593 with hints. The failures traced to 11 causes, two previously unreported. The round-trip
+                  proof covers a subset of types in a locally patched grammar.
+                </p>
                 <p class="byline">
                   <span class="badge">Round-trip testing &amp; proof</span> yashjakhotiya · 19–20 Dec ·
                   <a href="https://github.com/yashjakhotiya/rattle-roundtrip/blob/324f2ccdd9263d2f11e6969aa7f52f45bb0c187b/README.md">rattle-roundtrip</a>
@@ -1280,13 +1275,12 @@
                     </figure>
                 </figure>
                 <p>
-                  Those raw failure counts do not represent 797 or 2,593 separate bugs: pairwise tree enumeration
-                  multiplies each broken grammar rule across hundreds of contexts. Every released-grammar failure falls
-                  into <b>11 root causes</b>: nine reproduce previously filed parser issues—the three in
+                  Pairwise tree enumeration exercises each broken rule in hundreds of contexts. Nine of the 11
+                  causes correspond to previously filed parser issues—the three in
                   <a href="https://github.com/anthropics/rattle/issues/53">#53</a>, four follow-up issues from jimicze
                   (<a href="#parserfollow">#92–#95</a>), and two from Keleş (<a href="#ephyra">#144 and #146</a>; the
-                  project credits both jimicze and alpaylan)—while two were
-                  newly discovered refusals: <code>struct S(pin &amp;u8);</code> (a pinned tuple field whose type starts
+                  project credits both jimicze and alpaylan). The two new refusals were
+                  <code>struct S(pin &amp;u8);</code> (a pinned tuple field whose type starts
                   without a name) and <code>impl ! {}</code> (an impl for the never type). Likewise, the 24–25 residual
                   failures under <code>spec.patch</code> are mostly deliberate ambiguities or invalid Rust syntax rather
                   than open bugs: 12 pinned tuple fields starting with <code>(</code> or <code>&lt;</code> (where
@@ -1340,7 +1334,7 @@
                   equivalent, and the script defaults to subsampling unless run in full.
                 </p>
                 <p class="limit">
-                  <b>Evidence and limits.</b> Our 21 December survey reran only the tree enumerator (66,903 statements,
+                  <b>Evidence and limits.</b> The 21 December survey reran only the tree enumerator (66,903 statements,
                   32,395 items) and inspected terms without running AnTT, leaving failure counts, corpus results, and
                   proofs author-reported. <code>spec.patch</code> omits Rust parser and compiler-proof updates, and the
                   inspected revision stores no per-edit log of the 81 missed lookahead deletions.
@@ -1349,6 +1343,11 @@
 
               <article id="specgap">
                 <h3><a class="anchor" href="#specgap">Direct grammar evaluation without the compiler</a></h3>
+                <p>
+                  Evaluating <code>Grammar.antt</code> directly in AnTT’s kernel reproduced all three parser defects
+                  from <a href="#search">issue #53</a> without building the compiler. SpecGap found five new ways to
+                  trigger two of those defects, including a <code>where</code> clause ending in <code>spec</code>.
+                </p>
                 <p class="byline">
                   <span class="badge">Kernel spec evaluation</span> Mukkandi Sridhar · 19 Dec ·
                   <a href="https://github.com/Mukkandi-Sridhar/rattle-specgap/blob/ca9ef6f6a202c2d90f286e927feb4faebf138db2/docs/specgap.md">SpecGap method</a>
@@ -1359,9 +1358,8 @@
                 </p>
                 <p>
                   Building Rattle’s full compiler takes roughly 32 GiB of RAM and 4–6 hours, whereas checking the
-                  standalone AnTT syntax specification takes about 8 seconds. SpecGap avoids the compiler entirely by
-                  evaluating <code>Grammar.antt</code> directly inside AnTT’s kernel, isolating bugs to the formal
-                  specification. For each snippet—tested against <code>Grammar.file</code> for whole files or
+                  standalone AnTT syntax specification takes about 8 seconds. For each snippet—tested against
+                  <code>Grammar.file</code> for whole files or
                   <code>Grammar.body</code> for function bodies—the probe discards the AST itself and asks only whether
                   the grammar accepts (<code>Some _</code>) or rejects (<code>None</code>) the text. Because AnTT is a
                   proof checker rather than a general runtime, <code>grammar_probe.py</code> extracts that boolean by
@@ -1385,22 +1383,21 @@
                   <code>where</code> bound.
                 </p>
                 <p class="limit">
-                  <b>Evidence and limits.</b> Kernel evaluation confirms the bugs at the specification level, though
-                  prior reports shaped the 11 seeds. Other prototypes in the <code>rattle-specgap</code> repository (a
-                  kernel-comparison check and a toy Dafny weak-spec harness) do not test Rattle contracts.
+                  <b>Evidence and limits.</b> Prior reports guided the choice of the 11 seeds. The run confirms and
+                  extends known cases but does not measure how much of the grammar the tests cover.
                 </p>
               </article>
 
               <article id="parserfollow">
                 <h3><a class="anchor" href="#parserfollow">Follow-up grammar audits and repair tracks</a></h3>
+                <p>
+                  Follow-up audits found four more parser issues and a difference from <code>rustc</code>: Rattle
+                  accepts raw tabs and newlines in character and byte literals. By 21 December, only the
+                  <a href="#term-open-rattle">Open Rattle</a> fork had merged grammar fixes.
+                </p>
                 <p class="byline">
                   <span class="badge">Follow-up audits &amp; patches</span> jimicze · 19 Dec · Sergey Romanov · 19 Dec ·
                   community patches through 21 Dec
-                </p>
-                <p>
-                  Alongside <a href="#ephyra">Keleş’s Ephyra campaign</a>, two other contributors reported five further
-                  parser and literal discrepancies, and community contributors opened repair tracks across upstream and
-                  <a href="#term-open-rattle">Open Rattle</a>.
                 </p>
                 <table class="cases">
                   <caption>Additional grammar audits through 21 December 2026 and patch status</caption>
@@ -1490,8 +1487,8 @@
                   the snapshot.
                 </p>
                 <p class="limit">
-                  <b>Evidence and limits.</b> All merged fixes through 21 December landed in Open Rattle. Upstream held
-                  no implementation of the proposed parser theorems.
+                  <b>Evidence and limits.</b> The proposed higher-level parser theorems had no implementation in
+                  Anthropic’s repository by 21 December.
                 </p>
               </article>
             </section>
@@ -1506,6 +1503,11 @@
 
               <article id="couplet">
                 <h3><a class="anchor" href="#couplet">Non-uniqueness in <code>equal_bytes</code></a></h3>
+                <p>
+                  Rattle verified two implementations of zlib’s <code>equal_bytes</code> under the same contract.
+                  On <code>(0, 256)</code>, one returned the documented match length <code>1</code> and the other
+                  returned <code>0</code>. The contract never requires the next byte to differ.
+                </p>
                 <p class="byline">
                   <span class="badge">Mechanized witness &amp; sweep</span> Angel Linares (notrabbits) · 20–21 Dec ·
                   <a href="https://github.com/anthropics/rattle/issues/1505">Issue #1505</a> ·
@@ -1524,11 +1526,9 @@
                   <code>E</code> refutes uniqueness. In zlib’s byte-matching library, <code>equal_bytes(a, b)</code> is
                   documented to count how many low little-endian bytes of two 64-bit words are equal (used for fast LZ77
                   match lengths). Under <code>a ≠ b</code>, however, its contract requires only <code>r &lt; 8</code>
-                  and that the first <code>r</code> low bytes match—omitting that byte <code>r</code> differs. At
-                  <code>a = 0, b = 256</code>, byte 0 matches and byte 1 differs, so both <code>1</code> and
-                  <code>0</code> satisfy the contract; indeed, <code>0</code> passes on every admissible input. Linares
-                  published two verified bodies specializing only <code>(0, 256)</code> over the trailing-zero
-                  calculation:
+                  and that the first <code>r</code> low bytes match. Thus <code>0</code> passes on every admissible
+                  input. For <code>a = 0, b = 256</code>, byte 0 matches and byte 1 differs. Linares published two
+                  bodies that special-case just this input and otherwise use the usual trailing-zero calculation:
                   <a href="https://github.com/notrabbits/rattle-couplet/blob/41309f8078e29adc25c8cdad66ee1c5b9d35c26e/evidence/examples_zlib_bytes__equal_bytes__returns_r.rt">body returning 1</a>
                   (<a href="https://github.com/notrabbits/rattle-couplet/blob/41309f8078e29adc25c8cdad66ee1c5b9d35c26e/evidence/examples_zlib_bytes__equal_bytes__returns_r.log">build log</a>)
                   and
@@ -1573,6 +1573,11 @@
 
               <article id="family">
                 <h3><a class="anchor" href="#family">Six related helpers and a fork repair</a></h3>
+                <p>
+                  Six more zlib helpers allow shorter matches than their comments describe. Auditors found no
+                  decompression error. Open Rattle reviewers approved stronger contracts for all seven helpers, but
+                  the fork had yet to merge them on 21 December.
+                </p>
                 <p class="byline">
                   <span class="badge">Independent checks &amp; repair PR</span> Sergey Romanov (saromanov) and Angel
                   Linares · 21 Dec ·
@@ -1660,13 +1665,11 @@
                   <a href="https://github.com/openrattleorg/rattle/pull/1060#pullrequestreview-6439249752">AlxcBTW</a>
                   and
                   <a href="https://github.com/openrattleorg/rattle/pull/1060#pullrequestreview-6446839399">DavidNiessen</a>
-                  reviewed the proof edits and branch cases. At the 21 December snapshot, the PR was approved yet open,
-                  and Open Rattle’s main branch still lacked the stronger clauses.
+                  reviewed the proof edits and branch cases.
                 </p>
                 <p class="limit">
-                  <b>Evidence and limits.</b> All seven contracts allow shorter matches than documented, yet no bad
-                  decompression was shown. Whether shorter matches were intended across all seven helpers remains
-                  partly unresolved.
+                  <b>Evidence and limits.</b> Whether the authors intended to allow shorter matches across all seven
+                  helpers remains partly unresolved.
                 </p>
               </article>
             </section>
@@ -1690,6 +1693,11 @@
 
               <article id="social">
                 <h3><a class="anchor" href="#social">82 survivors classified across 13 crates</a></h3>
+                <p>
+                  Of 1,233 edits to shipped programs, 82 still verified. The reviewer classified 29 as changes to
+                  speed or compression ratio and flagged 17 for closer inspection. One flagged edit made
+                  <code>Set::len</code> return zero for every set.
+                </p>
                 <p class="byline">
                   <span class="badge">Manual survivor triage</span> Socialpranker · 20–21 Dec ·
                   <a href="https://github.com/anthropics/rattle/issues/355#issuecomment-7886276572">Original report in #355</a>
@@ -1697,16 +1705,13 @@
                   <a href="https://github.com/Socialpranker/rattle-explain/blob/3244e051e2a4c87562a06a6a97e089636ece3a67/README.md">PR reporting tool</a>
                 </p>
                 <p>
-                  To test what shipped contracts leave unconstrained, auditors ran
-                  <a href="#term-mutation">implementation mutation</a> with Dhruvil Darji’s <code>rattle-mutate</code>
-                  (see <a href="#survey">the full 127-crate campaign below</a>), which edits function bodies while
-                  holding contracts fixed—applying whole-body constant or no-work replacements, operator swaps,
-                  <code>±1</code> integer shifts, boolean/branch negations, and statement deletions—and strips a
-                  mutated function’s own handwritten proofs on retry to avoid false rejections from
-                  <a href="#term-stale">stale scripts</a>. On GitHub runners, Socialpranker applied 1,233 body edits
-                  across 13 crates at the release revision, recording 1,140 proof refusals, 11 compilation failures
-                  (syntax or type errors before proving), and 82 <b>survivors</b> (edits that still verified).
-                  Socialpranker inspected all 82 survivors against the source.
+                  Socialpranker ran Dhruvil Darji’s <code>rattle-mutate</code> on 13 crates at the release revision
+                  (see also <a href="#survey">Darji’s 127-crate campaign</a>). The tool applies
+                  <a href="#term-mutation">implementation mutations</a> under fixed contracts: replacing bodies with
+                  constants or no-ops, swapping operators, shifting integers by <code>±1</code>, negating conditions,
+                  and deleting statements. On retry it strips the edited function’s handwritten proofs to avoid false
+                  rejections from <a href="#term-stale">stale scripts</a>. The GitHub runners recorded 1,140 proof
+                  refusals and 11 syntax or type errors. Socialpranker inspected all 82 survivors against the source.
                 </p>
                 <figure class="chart">
                     <figcaption>
@@ -1861,6 +1866,11 @@
 
               <article id="survey">
                 <h3><a class="anchor" href="#survey">127-crate campaign and two full-build checks</a></h3>
+                <p>
+                  Across 127 crates, 1,624 edits passed incremental proof checks. Darji selected two for full
+                  builds, and both verified: a zlib compressor that stores data uncompressed and an
+                  <code>exprc</code> variant that reports success after a failed write.
+                </p>
                 <p class="byline">
                   <span class="badge">Body-mutation campaign</span> Dhruvil Darji · run 18 Dec, reports 19 Dec ·
                   <a href="https://github.com/dhruvildarji/rattle-audit/blob/4306e18bbd37bfb8b3f653facd9526126a10e77d/SURVEY.md">Survey</a>
@@ -1868,9 +1878,9 @@
                   <a href="https://github.com/anthropics/rattle/issues/24#issuecomment-7862565158">Follow-up</a>
                 </p>
                 <p>
-                  Using <code>rattle-mutate</code> at revision <code>a50eec6</code>, Darji mutated function bodies
-                  against unchanged contracts across 127 crates in <code>examples</code>, <code>tests/programs</code>,
-                  and <code>tests/first_programs</code>. Routine runs built incremental
+                  Using <code>rattle-mutate</code> at revision <code>a50eec6</code>, Darji edited function bodies
+                  under unchanged contracts in <code>examples</code>, <code>tests/programs</code>, and
+                  <code>tests/first_programs</code>. Routine runs built incremental
                   <a href="#term-verdict"><code>.dev</code> trial targets</a> (which recheck proofs without issuing a
                   whole-program <code>.verdict</code>). The run skipped <code>assuming</code> and
                   <code>quadratic/solve</code> (whose <code>.dev</code> targets failed to build), <code>reports</code>
@@ -1999,8 +2009,7 @@
                   To prioritize the external review surface—since loose private helpers are lower risk when internal
                   callers still verify against them—the tool separated 541 <b>public</b> survivors (439 in small tests);
                   for binaries where <code>main</code> had a contract, public scope counted <code>main</code> alone.
-                  This sweep overlaps Socialpranker’s 13-crate sample. Because <code>.dev</code> trials do not issue
-                  whole-program verdicts, Darji confirmed two headline survivors with full verdict builds:
+                  This sweep overlaps Socialpranker’s 13-crate sample.
                 </p>
                 <p>
                   <b>Store-only compression.</b> Darji replaced zlib’s <code>deflate</code> compressor with
@@ -2049,6 +2058,11 @@
 
               <article id="clause">
                 <h3><a class="anchor" href="#clause">Changing a clause asks a different question</a></h3>
+                <p>
+                  None of the 106 clause edits in <code>exprc</code> survived, compared with 14 of 42 in the
+                  <code>by_hand/clauses</code> test crate. The harness counts any build failure as a proof
+                  rejection. Editing existing clauses cannot reveal which requirements are missing.
+                </p>
                 <p class="byline">
                   <span class="badge">Clause-mutation harness</span> Zdgsd · 20–21 Dec ·
                   <a href="https://github.com/anthropics/rattle/issues/355#issuecomment-7894663829">Counts</a> ·
@@ -2062,13 +2076,13 @@
                   <code>requires</code> or <code>ensures</code> clause, it either deletes the clause (testing whether
                   callers or proofs actually rely on it) or replaces its body with <code>⊥</code> (making a precondition
                   contradictory for callers, or a postcondition unprovable unless the precondition is already vacuous).
-                  Across sampled targets, Zdgsd reported zero survivors out of 106 clause edits in <code>exprc</code>,
-                  50 in <code>rounding</code>, 18 in <code>chunks</code>, 6 in one zlib codec target, and 66 in one
-                  plain ray-tracer target.
+                  As in <code>exprc</code>, Zdgsd reported zero survivors among 50 clause edits in
+                  <code>rounding</code>, 18 in <code>chunks</code>, 6 in one zlib codec target, and 66 in one plain
+                  ray-tracer target.
                 </p>
                 <p>
-                  A separate fixture, <code>by_hand/clauses</code> (a test crate showcasing one function per clause kind),
-                  produced 27 failures, 14 survivors, and one no-op across 42 edits. Zdgsd explained two survivors:
+                  In <code>by_hand/clauses</code>, which showcases one function per clause kind, the remaining
+                  edits produced 27 failures and one no-op. Zdgsd explained two survivors:
                   deleting <code>wait.total_if</code> (the termination condition on a <code>while forever {}</code> loop)
                   passed because no in-crate caller required <code>wait</code> to terminate, and deleting
                   <code>halves.requires.small</code> (<code>n &lt; 100</code>) passed because <code>(n / 2, n - n / 2)</code>
@@ -2076,11 +2090,9 @@
                   <code>6</code>). Twelve other survivors remained unaccounted for in the final comment.
                 </p>
                 <p>
-                  Changing a written clause tests whether the build depends on it, not whether every intended
-                  requirement was written in the first place. All 106 clause edits in <code>exprc</code> failed, yet
-                  <a href="#survey">changing the exit status in <code>print_and_pop</code></a> from 1 to 0 after a
-                  failed write still verified because the <code>writes_succeed</code> assumption puts failed writes
-                  outside the theorem.
+                  In <code>exprc</code>, the <code>writes_succeed</code> assumption puts failed writes outside the
+                  theorem. That is why <a href="#survey">changing the exit status in <code>print_and_pop</code></a>
+                  from 1 to 0 on that path satisfied every written clause.
                 </p>
                 <p class="limit">
                   <b>Evidence and limits.</b> As
@@ -2111,6 +2123,11 @@
 
               <article id="cover">
                 <h3><a class="anchor" href="#cover">Which resolver fields lack a postcondition?</a></h3>
+                <p>
+                  A source scan identified four candidate postconditions for Rattle’s name resolver. For example,
+                  <code>Scope::inherit</code> and <code>Scope::adopt</code> set <code>inherited</code> differently,
+                  but their shared postcondition says nothing about that field.
+                </p>
                 <p class="byline">
                   <span class="badge">Syntactic frame analysis</span> sraizada42 / shbhmrzd · 21 Dec ·
                   <a href="https://github.com/shbhmrzd/rattle-cover/blob/72df4fb04ea932558e6858a3386af23e9a29d059/README.md">rattle-cover v0.15</a>
@@ -2203,6 +2220,11 @@
 
               <article id="alloc">
                 <h3><a class="anchor" href="#alloc">Vector contracts omit total allocation size</a></h3>
+                <p>
+                  Rattle’s vector contracts do not bound the total bytes requested across allocations. Two parsing
+                  paths for an 8 MiB request body peaked at the same 16.8 MB of live memory but requested different
+                  totals: 16.8 MB for length-delimited input and 25.2 MB for chunked input.
+                </p>
                 <p class="byline">
                   <span class="badge">Client resource trace</span> quinneydavid · 21 Dec ·
                   <a href="https://github.com/anthropics/rattle/issues/1469">#1469</a> ·
@@ -2213,18 +2235,15 @@
                 <p>
                   <a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/library/third_party/rust/alloc/src/vec.rt#L149-L185"><code>Vec::with_capacity_in</code></a>
                   promises only an empty sequence (<code>result ≡ []</code>). <code>capacity</code> guarantees only a
-                  value between the vector’s length and a machine upper bound. Neither bounds cumulative requested
-                  bytes, which matters when defending against reallocation churn or running over bump allocators that
-                  never reclaim freed buffers.
+                  value between the vector’s length and a machine upper bound. Cumulative requests matter when
+                  vectors grow repeatedly or a bump allocator never reclaims freed buffers.
                 </p>
                 <p>
-                  Seeking a cumulative allocation bound for <a href="https://github.com/quinneydavid/exunique">exunique</a>
-                  (a verified HTTP/1.1 request checker and canonicalizer), quinneydavid wrapped a counting allocator and
-                  measured an 8 MiB (8.39 MB) request body. Both a length-delimited and a chunked request peaked at
-                  ~16.8 MB live memory (holding both the parsed body and the canonicalized output at once), yet
-                  cumulative requested bytes rose from ~16.8 MB for the pre-sized length-delimited path (only 412 B of
-                  temporaries) to 25.2 MB for chunked parsing (8.4 MB of intermediate buffers freed during doubling
-                  reallocations). Issue #1469 proposed adding an exact single-call allocation rule for
+                  Using a counting allocator in <a href="https://github.com/quinneydavid/exunique">exunique</a>,
+                  quinneydavid traced the difference to buffer growth. Both paths held the parsed body and the
+                  canonicalized output at once. The length-delimited path pre-sized its buffer and used only 412 B
+                  of temporaries. The chunked path repeatedly doubled its buffer, allocating and freeing 8.4 MB of
+                  intermediate buffers. Issue #1469 proposed adding an exact single-call allocation rule for
                   <code>Vec::with_capacity_in</code> and an upper bound on <code>capacity</code> (plus a ghost
                   requested-bytes counter for growth). To illustrate the gap, Romanov’s
                   <a href="https://github.com/saromanov/rattle-coverage/blob/2f8ea14b6b88c633ca1e1cd71c985113b76a4a67/examples/vec-allocation/README.md">pseudocode witness</a>
@@ -2241,44 +2260,49 @@
 
               <article id="triangle">
                 <h3><a class="anchor" href="#triangle">Rounding collapse in a safety-only example</a></h3>
+                <p>
+                  Rounding made <code>Triangle::area</code> return zero for a nondegenerate triangle with sides
+                  <code>(2⁵², 2⁵², 1)</code>. The example’s proof covers memory safety and absence of undefined
+                  behavior, not numerical accuracy.
+                </p>
                 <p class="byline">
                   <span class="badge">Property-based fuzzing</span> iam-dev · 21 Dec ·
                   <a href="https://github.com/anthropics/rattle/issues/1584">RattleFuzz report #1584</a> ·
                   <a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/tests/first_programs/shape_report/src/main.rt#L62-L69">Triangle::area</a>
                 </p>
                 <p>
-                  Running RattleFuzz (an experimental property-based fuzzer with shrinking) on a native build of
-                  <code>shape_report</code>—one of Rattle’s minimal “first programs” that prints geometric summaries—the
-                  property <code>area(2ᵏ, 2ᵏ, 1) &gt; 0</code> failed, and RattleFuzz shrank <code>k = 59</code> to
-                  <code>52</code> in 32 attempts. Against a 70-digit reference, native <code>f64</code> returned positive
-                  values for <code>k = 0–51</code> and zero for <code>52–60</code>. At <code>k = 52</code>, the exact
+                  On a native build of Rattle’s <code>shape_report</code> example, RattleFuzz found that
+                  <code>area(2ᵏ, 2ᵏ, 1) &gt; 0</code> failed at <code>k = 59</code>. The fuzzer shrank the
+                  counterexample to <code>k = 52</code> in 32 attempts. Against a 70-digit reference, native
+                  <code>f64</code> returned positive values for <code>k = 0–51</code> and zero for <code>52–60</code>.
+                  At <code>k = 52</code>, the exact
                   perimeter <code>2⁵³ + 1</code> rounds to <code>2⁵³</code> in IEEE 754 <code>f64</code>, making
                   <code>s − side</code> zero in Heron’s formula;
                   <a href="https://github.com/anthropics/rattle/issues/1584#issuecomment-7921336957">Zdgsd</a>
                   corroborated the arithmetic.
                 </p>
                 <p class="limit">
-                  <b>Evidence and limits.</b> <code>Triangle::area</code> sits in a <code>#![dialect(Rust)]</code>
-                  example (Rattle’s Rust dialect, which certifies memory safety and absence of UB without proving
-                  functional accuracy, permitting panics and NaN floats) and carries no numerical postcondition. The run
-                  exposes an omitted numerical property with an observed failure, not an accuracy promise from Anthropic.
+                  <b>Evidence and limits.</b> <code>Triangle::area</code> has no numerical postcondition. The
+                  example uses <code>#![dialect(Rust)]</code>, which also permits panics and NaN results.
                 </p>
               </article>
 
               <article id="vm">
                 <h3><a class="anchor" href="#vm">A one-sided Linux model permits an error-code mismatch</a></h3>
+                <p>
+                  On vectored I/O calls with a null pointer and 1,025 entries, Linux returned <code>EINVAL</code>
+                  while Anthropic’s Lean runner <code>x86-run</code> returned <code>EFAULT</code>. The model
+                  allows both, so the discrepancy is consistent with Rattle’s one-sided simulation claim.
+                </p>
                 <p class="byline">
                   <span class="badge">Differential model check</span> bordumb · 20 Dec ·
                   <a href="https://github.com/anthropics/rattle/pull/346">PR #346</a> ·
                   <a href="https://github.com/anthropics/rattle/pull/346/files">Patch</a>
                 </p>
                 <p>
-                  Comparing real Linux against <code>x86-run</code> (Anthropic’s Lean runner that executes guest binaries
-                  step-by-step on the formal x86-64 Linux model), bordumb tested vectored I/O syscalls
-                  (<code>writev</code>, <code>readv</code>, <code>pwritev2</code>) with a null <code>iovec</code>
-                  pointer and 1,025 entries. Native Linux checks the 1,024-entry <code>UIO_MAXIOV</code> limit before
-                  dereferencing user memory and returns <code>EINVAL</code>, whereas <code>x86-run</code> returned
-                  <code>EFAULT</code>. In the model, the marshaler <code>importIovec</code> respects the 1,024 limit and
+                  Bordumb tested <code>writev</code>, <code>readv</code>, and <code>pwritev2</code>. Linux checks
+                  the 1,024-entry <code>UIO_MAXIOV</code> limit before dereferencing the <code>iovec</code> pointer.
+                  In the model, the marshaler <code>importIovec</code> respects the 1,024 limit and
                   reads zero entries, yet the pre-check <code>Param.buffer</code> omitted that guard and still required
                   a 16-byte readable buffer at the null pointer, causing <code>x86-run</code>’s shim to force
                   <code>EFAULT</code>.
@@ -2302,6 +2326,11 @@
 
               <article id="bindings">
                 <h3><a class="anchor" href="#bindings">Binder and macro-pattern bugs in façade checks</a></h3>
+                <p>
+                  The AnTT façade can miss a misplaced parameter name in a nested lambda or a macro parameter
+                  shadowed by a destructuring pattern. Both bugs let a name in a contract silently refer to the
+                  wrong value.
+                </p>
                 <p class="byline">
                   <span class="badge">Binder-scope audits</span> Aditya-PS-05 · 19 Dec ·
                   <a href="https://github.com/anthropics/rattle/issues/193">#193</a> · CorsenAI · 20 Dec ·
@@ -2336,14 +2365,18 @@
                   passing façade tests after a proposed patch.
                 </p>
                 <p class="limit">
-                  <b>Evidence and limits.</b> Both bugs allow unintended rebinding that misleads a reader about what a
-                  specification names. Neither thread showed a shipped application verified against an unintended
-                  claim.
+                  <b>Evidence and limits.</b> Neither thread showed a shipped application verified against an
+                  unintended claim.
                 </p>
               </article>
 
               <article id="max">
                 <h3><a class="anchor" href="#max">Restated conditionals and the twin interface in exprc</a></h3>
+                <p>
+                  A Rust transcription of the guide’s <code>max</code> specification matched Rust’s
+                  <code>max</code> on all 65,536 byte pairs. In <code>exprc</code>,
+                  separate proofs tie the interpreter and compiled code to the same AnTT twin.
+                </p>
                 <p class="byline">
                   <span class="badge">Domain check &amp; twin review</span> K.hirano · 19 Dec ·
                   <a href="https://meta-mark.com/blog/anthropic-rattle-max-contract">Japanese analysis</a> ·
@@ -2354,14 +2387,10 @@
                   <a href="https://github.com/anthropics/rattle/issues/227">Chinese review (#227)</a>
                 </p>
                 <p>
-                  Examining how a specification can fail either by omitting a property or by mirroring the
-                  implementation’s branch, K.hirano studied Rattle’s guide example <code>separate/a</code>:
-                  <code>max(x, y)</code> branches on <code>x &lt; y</code>, and its <code>larger</code> specification
-                  repeats that comparison as <code>cond (ltb x y) y x</code>. Without building Rattle locally, K.hirano
-                  exhaustively checked a Rust transcription across all 65,536 <code>u8</code> pairs against standard
-                  maximum and the declarative property <code>r ≥ x ∧ r ≥ y ∧ (r = x ∨ r = y)</code>. The mirrored branch
-                  agreed on every pair, while dropping the disjunction (<code>r ≥ x ∧ r ≥ y</code> alone) let constant
-                  <code>255</code> pass with zero violations despite giving 65,025 wrong answers.
+                  In <code>separate/a</code>, <code>max(x, y)</code> branches on <code>x &lt; y</code>, and its
+                  <code>larger</code> specification repeats that comparison as <code>cond (ltb x y) y x</code>.
+                  K.hirano also checked the declarative property <code>r ≥ x ∧ r ≥ y ∧ (r = x ∨ r = y)</code>.
+                  Dropping the disjunction let constant <code>255</code> pass despite giving 65,025 wrong answers.
                 </p>
                 <p>
                   Separately, pashippercode’s Chinese review of <code>exprc</code> (Rattle’s verified expression-to-x86
@@ -2397,6 +2426,11 @@
 
               <article id="symlink">
                 <h3><a class="anchor" href="#symlink">A zlib postcondition vanished from a scoped diff</a></h3>
+                <p>
+                  In a test, a Git diff limited to Rattle’s zlib directory missed a deletion from
+                  <code>refill</code>’s contract because a symlink pointed outside the directory. Eight such paths
+                  lead to 169 contract clauses in the shipped example.
+                </p>
                 <p class="byline">
                   <span class="badge">Reproduced diff gap</span>
                   LakBud · 18 Dec · <a href="https://github.com/anthropics/rattle/issues/24">Review questions #24</a> ·
@@ -2404,15 +2438,12 @@
                   <a href="https://github.com/TheTradoor/rattle-contract-review/blob/27c5c57d9923c833d2db29960b9710d82d9a329d/replay.py">Replay script</a>
                 </p>
                 <p>
-                  Because Rattle shifts human review from proofs to specifications, LakBud’s Issue #24 asked how
-                  reviewers can tell what they must read and spot silent contract weakenings in pull requests. Testing
-                  that question in a local fixture, TheTradoor deleted <code>56 ≤ result.count</code> from
+                  In response to LakBud’s question about how reviewers can spot a weakened contract, TheTradoor
+                  deleted <code>56 ≤ result.count</code> from a local copy of
                   <a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/third_party/fdeflate/examples/zlib/common/src/bits.rt#L19-L26"><code>refill</code></a>.
-                  A Git diff scoped to <code>rattle/examples/zlib</code> listed zero changed paths because
-                  <code>common/src/bits.rt</code> symlinks outside that subtree. A parser-based
+                  Git listed zero changed paths under <code>rattle/examples/zlib</code>. A parser-based
                   <a href="https://github.com/TheTradoor/rattle-contract-review/blob/27c5c57d9923c833d2db29960b9710d82d9a329d/scan.rt">scanner</a>
-                  following symlinks in both revisions caught the missing clause. Across the zlib example, TheTradoor
-                  counted 169 explicit clauses behind eight symlinked paths.
+                  following the <code>common/src/bits.rt</code> symlink in both revisions caught the missing clause.
                 </p>
                 <p>
                   Dhruvil Darji
@@ -2437,6 +2468,11 @@
 
               <article id="privatechange">
                 <h3><a class="anchor" href="#privatechange">Contract exports hide private helper changes</a></h3>
+                <p>
+                  Rattle checks private helpers’ contracts during verification but omits them from the output of
+                  <code>rattle contracts</code>. Reviewers who compare only those exports cannot see when a private
+                  helper’s contract gets weaker.
+                </p>
                 <p class="byline">
                   <span class="badge">Controlled export test</span>
                   h1km4t1ll0 · 20 Dec ·
@@ -2445,35 +2481,25 @@
                   <a href="https://github.com/h1km4t1ll0/ratchet/tree/d185b8a4e50613310da6f064c708983b7469b229/examples/repair">Examples</a>
                 </p>
                 <p>
-                  Rattle’s <code>rattle contracts</code> subcommand exports a crate’s contract summary as a
-                  <code>*.contracts</code> file and a companion <code>*.contracts.records</code> file. While building
-                  Ratchet (a self-hosted Rattle AI-agent engine whose tools must verify before running), h1km4t1ll0
-                  tested whether diffing those exports detects a weakened helper contract. Using a toy helper
-                  <code>empty(n)</code> intended to return <code>true</code> iff <code>n == 0</code>
-                  (<code>result ≡ eqb n 0</code>), he exported contracts for three versions—original buggy body
-                  (<code>n == 0 || n == 7</code>, rejected), repaired body (<code>n == 0</code>, verified), and
-                  weakened postcondition (keeping the buggy body under tautology <code>result ≡ result</code>)—first as
-                  private <code>fn empty</code> and then as public <code>pub fn empty</code>. For private
-                  <code>fn empty</code>, both exported files were byte-identical across all three versions because
-                  Rattle’s crate export omits private helpers; for <code>pub fn empty</code>, the weakened clause
-                  changed both files.
-                </p>
-                <p>
-                  Under <code>result ≡ result</code>, the buggy body verifies while returning <code>true</code> for
-                  <code>empty(7)</code>. In Ratchet’s integration test, the repaired and weakened helpers agree on
-                  <code>0</code> (<code>true</code>) and diverge on <code>7</code> (<code>false</code> against
-                  <code>true</code>). Ratchet’s repair checker therefore inspects private helper contracts directly in
-                  source rather than relying on crate exports alone.
+                  h1km4t1ll0 compared three versions of a helper: one with a bug, one with a repaired body, and one
+                  that kept the bug but replaced the postcondition with <code>result ≡ result</code>. The last two
+                  verified. With the helper private, both <code>*.contracts</code> and
+                  <code>*.contracts.records</code> were byte-identical across all three versions. With the helper
+                  public, weakening the postcondition changed both files.
                 </p>
                 <p class="limit">
-                  <b>Evidence and limits.</b> Rattle still checks private helper obligations during proof; only
-                  export-only review misses their edits. No independent replication was found at the 21 December
-                  snapshot.
+                  <b>Evidence and limits.</b> The comparison tested the export command on a constructed example.
+                  The survey found no independent replication by 21 December.
                 </p>
               </article>
 
               <article id="refinement">
-                <h3><a class="anchor" href="#refinement">Contract refinement checks and precondition masking</a></h3>
+                <h3><a class="anchor" href="#refinement">Contract refinement checks</a></h3>
+                <p>
+                  Prototype tools can check whether a revised contract preserves the old guarantees for previously
+                  valid inputs. The published tests cover restricted cases and leave open whether callers can reuse
+                  their proofs.
+                </p>
                 <p class="byline">
                   <span class="badge">Refinement prototypes</span>
                   Sergey Romanov · 19 Dec · <a href="https://github.com/anthropics/rattle/issues/90">Proposal #90</a> ·
@@ -2481,15 +2507,12 @@
                   <a href="https://github.com/Zdgsd/rattle-pm/blob/2fd80f45f664a9daf3ebc741bbb3111048996dfd/contract-diff">Implementation</a>
                 </p>
                 <p>
-                  Following Romanov’s proposal, Zdgsd’s <code>contract-diff</code> emits two AnTT refinement obligations:
-                  <code>Rold(x) → Rnew(x)</code> and <code>Rold(x) ∧ Enew(x, r) → Eold(x, r)</code>. On natural-number
-                  examples, <code>omega</code> discharged widening <code>n &lt; 100</code> to <code>n &lt; 200</code>,
-                  while weakening <code>n ≤ r</code> to <code>n ≤ r + 1</code> yielded counterexample
-                  <code>n = 1, r = 0</code>. Seven test scenarios included two tautological postconditions
-                  (<code>0 ≤ r</code> over <code>ℕ</code>) that refine vacuously because they promise nothing. Whether
-                  callers can
-                  <a href="https://github.com/anthropics/rattle/issues/90#issuecomment-7901643010">reuse client proofs</a>
-                  across a refined contract remained open.
+                  Following Romanov’s proposal, Zdgsd’s <code>contract-diff</code> emits two AnTT obligations. The
+                  first, <code>Rold(x) → Rnew(x)</code>, rules out excluding inputs by tightening the precondition.
+                  The second, <code>Rold(x) ∧ Enew(x, r) → Eold(x, r)</code>, requires every result the revised
+                  contract allows on those inputs to satisfy the old postcondition. The discussion of
+                  <a href="https://github.com/anthropics/rattle/issues/90#issuecomment-7901643010">client proofs</a>
+                  distinguishes proving these implications from reusing an existing proof.
                 </p>
                 <p>
                   <a href="https://github.com/dhruvildarji/rattle-audit/blob/4306e18bbd37bfb8b3f653facd9526126a10e77d/README.md#L37-L53"><code>rattle-audit --against --prove</code></a>
@@ -2500,34 +2523,20 @@
                   helper-spec changes, offers a proved contract diff, and runs body mutations after purging
                   <a href="#term-stale">stale proof caches and per-function proof lemmas</a>.
                 </p>
-                <p>
-                  Two external finite enumerations illustrate how stricter preconditions or weak postconditions expand
-                  the set of passing implementations. In
-                  <a href="https://github.com/anthropics/rattle/pull/388">PR #388</a>, laubeing-droid (20 Dec) modeled
-                  two reviewers each citing <code>Standard</code> or <code>Exception</code> (4 input pairs) mapped to 3
-                  outcomes (<code>Standard</code>, <code>Exception</code>, or <code>Review</code>)—<code>3⁴ = 81</code>
-                  total functions. Only 1 of 81 met the full table (returning <code>Review</code> on disagreements).
-                  Weakening the postcondition to constrain only agreeing pairs admitted 9 functions, and keeping the
-                  full postcondition while adding precondition <code>requires { x ≡ y }</code> masked both disagreement
-                  pairs and admitted 9 functions again. Separately, for list sorting,
-                  <a href="https://github.com/anthropics/rattle/issues/24#issuecomment-7877437224">huseyinasan (20 Dec)</a>
-                  enumerated all 40 lists of length 0–3 over <code>{0, 1, 2}</code> in JavaScript and mutated a sorter
-                  to overwrite the second-to-last element with the last element: mapping <code>[2, 1, 1]</code> to
-                  <code>[1, 2, 2]</code> stays ordered, keeps length 3, and preserves two-way set membership
-                  (<code>{1, 2}</code>), yet drops a duplicate <code>1</code>. All 40 passed ordered-and-same-length,
-                  28 of 40 passed equal-sets, and only 19 passed equal-counts (multiset equality—exactly the 19 inputs
-                  where the overwrite left the sorted list unchanged).
-                </p>
                 <p class="limit">
-                  <b>Evidence and limits.</b> <code>contract-diff</code> covers restricted <code>ℕ</code> obligations,
+                  <b>Evidence and limits.</b> <code>contract-diff</code> covers restricted <code>ℕ</code> obligations.
                   Darji’s wrapper uses trial builds and skips cases including changed dependencies and trait
-                  implementations, and no published upstream adequacy survey using Scales appeared. Neither finite
-                  enumeration establishes a defect in shipped admission or sorting code.
+                  implementations. The survey found no published release-wide audit using Scales.
                 </p>
               </article>
 
               <article id="vacuity">
                 <h3><a class="anchor" href="#vacuity">Prover-backed vacuity checks remain experimental</a></h3>
+                <p>
+                  A prover experiment confirmed four handpicked cases of vacuity but did not establish how often
+                  vacuity occurs in Rattle’s contracts. A separate audit of an early contract census removed
+                  14,408 misattributed clauses and 5,293 duplicate matches.
+                </p>
                 <p class="byline">
                   <span class="badge">Vacuity probes</span>
                   ajvikram · 21 Dec ·
@@ -2535,18 +2544,16 @@
                   <a href="https://github.com/openrattleorg/rattle/issues/1202#issuecomment-7930902841">Maintainer response</a>
                 </p>
                 <p>
-                  On an unofficial macOS port, ajvikram showed that <code>largest(3, 9)</code> returned <code>0</code>
-                  yet proved under byte postcondition <code>result &lt; 256</code>. A separate
-                  <code>antt-facade</code> probe sent seven manual arithmetic goals to <code>omega</code>: it proved
-                  four vacuous cases—tautological postconditions or contradictory preconditions such as
-                  <code>x ≤ 2 ∧ 5 ≤ x</code>—and left three controls unproved. The fork maintainer backed an opt-in
-                  warning pending a cost measurement.
+                  Through <code>antt-facade</code>, ajvikram sent seven arithmetic goals to <code>omega</code>.
+                  It proved the cases with tautological postconditions or contradictory preconditions such as
+                  <code>x ≤ 2 ∧ 5 ≤ x</code> and left three controls unproved. The Open Rattle maintainer backed
+                  an opt-in warning pending a cost measurement.
                 </p>
                 <p>
                   <a href="https://github.com/ozayyyy/SpecGuard/blob/253c476add5e93a3571e1274573f86c1b48afb34/README.md">ozayyyy’s SpecGuard</a>
                   (19 Dec) applies lexical checks for wildcard binders, impossible preconditions, and
                   <code>.new</code> in preconditions (where <code>x.new</code> refers to a mutable reference’s final
-                  post-borrow value and can make a contract vacuous; see <a href="#negative">§08</a>).
+                  post-borrow value and can make a contract vacuous; see <a href="#negative">§06</a>).
                   <a href="https://github.com/DevModee/rattle-specguard/blob/d585cda62c8536f6a92def548880442794efaa92/README.md">DevModee’s tool</a>
                   (21 Dec) combines lexical checks, diffs, and body edits; after
                   <a href="https://github.com/DevModee/rattle-specguard/issues/1">8endit’s review</a> caught a spurious
@@ -2572,569 +2579,8 @@
               </article>
             </section>
 
-            <section id="external">
-              <div class="scope"><span>06</span> Independent · Third-party Rattle code</div>
-              <h2>When external evidence contradicts a verified contract</h2>
-              <div class="tags">
-                <p>Proof stage <a href="#stage-mir">MIR obligations</a></p>
-                <p>
-                  Failure modes
-                  <a href="#mode-over-rejection">Over-rejection</a>
-                  <a href="#mode-underspec">Underspecification</a>
-                  <a href="#mode-shared">Shared mistakes</a>
-                </p>
-              </div>
-
-              <article id="calendar">
-                <h3><a class="anchor" href="#calendar">Third-party <code>civil_time</code> shares a year-zero clamp</a></h3>
-                <p class="byline">
-                  <span class="badge">Third-party defect</span>
-                  burhankhatri · 19–20 Dec ·
-                  <a href="https://github.com/burhankhatri/rattle-witness/blob/22c8743851eb82885e0ae8d004d4c5c3df6ad099/examples/calendar/README.md">Rattle Witness case study</a> ·
-                  <a href="https://github.com/apenugon/rattle-seeds/blob/4e7ee0d92c29f66f9c19b4340a8e11a98b28b30d/civil_time/src/lib.rt#L88-L102">Original apenugon 0.1.1 source</a>
-                </p>
-                <p>
-                  In third-party <code>apenugon/rattle-seeds</code>, <code>civil_time</code> 0.1.1 maps both
-                  <code>0000-01-01</code> and <code>0001-01-01</code> to Unix day <code>−719,162</code>; the crate is not part of
-                  Anthropic’s upstream Rattle release. The API admits year zero (<code>year ≤ 9999</code>), where Howard Hinnant’s
-                  March-epoch conversion shifts January and February to <code>year − 1</code>.
-                </p>
-                <p>
-                  To keep its unsigned helper nonnegative, the 0.1.1 implementation clamps adjusted January and February of year
-                  <code>0000</code> to year <code>0</code> instead of <code>−1</code>. The true Unix day for
-                  <code>days_from_civil(0, 1, 1)</code> is <code>−719,528</code>, yet postcondition
-                  <code>−719468 ≤ result</code> excludes <code>−719,528</code> while <code>−719,162</code> satisfies every original
-                  conjunct.
-                </p>
-                <p>
-                  Rattle Witness (a Python checker that tests scalar Rattle postconditions against concrete examples and
-                  <code>#[test]</code> assertions without running proofs) flagged the mismatch; separately, a
-                  <a href="https://github.com/burhankhatri/rattle-witness/actions/runs/50543453163">native workflow</a>
-                  compared all 3,652,425 valid dates in <code>0000–9999</code> against a day-by-day counter. All 60 rows
-                  in
-                  <a href="https://github.com/burhankhatri/rattle-witness/blob/22c8743851eb82885e0ae8d004d4c5c3df6ad099/evidence/calendar/mismatches.csv"><code>mismatches.csv</code></a>—January
-                  and February <code>0000</code>—landed 366 days late. A proposed
-                  <a href="https://github.com/burhankhatri/rattle-witness/blob/22c8743851eb82885e0ae8d004d4c5c3df6ad099/examples/calendar/year-zero.patch">patch</a>
-                  keeps year zero in the signed API, handles January and February <code>0000</code> directly, and narrows the
-                  unsigned helper. Both builds verified under their own contracts, the patched sweep found zero errors, and a
-                  <a href="https://github.com/burhankhatri/rattle-witness/actions/runs/50548310588">clean repeat</a> reproduced the
-                  summaries.
-                </p>
-                <p>
-                  The later
-                  <a href="https://github.com/apenugon/rattle-seeds/blob/93962b78623c50eece71e7803cc2682968bd0d36/civil_time/src/lib.rt#L63-L101">0.2.0 source</a>
-                  equates <code>days_from_civil</code> to
-                  <a href="https://github.com/apenugon/rattle-seeds/blob/93962b78623c50eece71e7803cc2682968bd0d36/civil_time/specs/Lib.antt#L54-L68"><code>days_from_civil_spec</code></a>,
-                  yet <code>days_from_civil_spec</code> (via <code>days_since_0000_03_01_spec</code>) repeats the year-zero clamp
-                  and <code>days_from_civil</code> retains <code>−719468 ≤ result</code>. Because the specification itself
-                  enforces the clamp, the project’s
-                  <a href="https://github.com/apenugon/rattle-seeds/blob/93962b78623c50eece71e7803cc2682968bd0d36/civil_time/README.md">10/10 mutation score</a>
-                  (which checks only adherence to the written contract) does not resolve the year-zero defect.
-                </p>
-                <p>
-                  In 0.1.1,
-                  <a href="https://github.com/burhankhatri/rattle-witness/blob/22c8743851eb82885e0ae8d004d4c5c3df6ad099/third_party/rattle-seeds/civil_time/src/lib.rt#L31-L40">two one-way implications</a>
-                  on <code>is_leap_year</code> (<code>year % 400 ≡ 0 → true</code> and <code>year % 4 ≢ 0 → false</code>)
-                  left every year divisible by 4 but not 400 unconstrained, permitting inverted answers for
-                  <code>1900</code> and <code>2024</code> despite a correct body and unit tests. Version
-                  <a href="https://github.com/apenugon/rattle-seeds/blob/93962b78623c50eece71e7803cc2682968bd0d36/civil_time/src/lib.rt#L32-L40">0.2.0</a>
-                  equates <code>result</code> to the full Gregorian predicate, with no evidence tying that update to Witness.
-                </p>
-                <p class="limit">
-                  <b>Evidence and limits.</b> Both sweeps and the repeat ran under burhankhatri’s project without an
-                  independent rebuild. Our 21 December survey recomputed all 60 expected dates via the Gregorian
-                  400-year cycle, checked the clamped outputs arithmetically, and inspected 0.2.0 without building it.
-                </p>
-              </article>
-
-              <article id="tie">
-                <h3><a class="anchor" href="#tie"><code>rattleR</code> proofs omit its even-tie rule</a></h3>
-                <p class="byline">
-                  <span class="badge">Alternative verified body</span>
-                  burhankhatri · 19–20 Dec ·
-                  <a href="https://github.com/burhankhatri/rattle-witness/blob/22c8743851eb82885e0ae8d004d4c5c3df6ad099/examples/rounding/README.md">Rattle Witness rounding experiment</a> ·
-                  <a href="https://github.com/oryxonchain/rattleR/blob/8848ef59dcb02ea04e4e2f64e2b7c172910a0c96/kernel/src/lib.rt#L25-L45">rattleR kernel</a>
-                </p>
-                <p>
-                  In third-party <code>rattleR</code> (an experimental Rattle port of R chart-averaging operations),
-                  <code>label_tenths(s)</code> and <code>bar_width(s)</code> take an integer sum <code>s</code>
-                  (<code>0..=9,000</code>) of six scaled sample readings and round <code>s/6</code> and
-                  <code>s/30</code> to integers. At <code>s = 3</code> and <code>s = 15</code>, both quotients equal
-                  <code>½</code> and return <code>0</code>. The shipped contracts permit either <code>0</code> or
-                  <code>1</code>—and both floor and ceiling on any halfway tie—whereas the project’s
-                  <a href="https://github.com/oryxonchain/rattleR/blob/8848ef59dcb02ea04e4e2f64e2b7c172910a0c96/proof/README.md#two-formulations">reference and tests</a>
-                  specify round-half-to-even. Rattle Witness checked floor and ceiling across all 9,001 inputs
-                  (<code>0–9,000</code>) for each function, then built a round-to-odd variant. Both bodies proved under
-                  the original contracts, though the variant changed 1,500 labels and 300 bar widths.
-                </p>
-                <p>
-                  Adding even-tie parity clauses—<code>s % 6 = 3 → result % 2 = 0</code> for <code>label_tenths</code>
-                  and <code>s % 30 = 15 → result % 2 = 0</code> for <code>bar_width</code>—kept the original verified
-                  and rejected both altered proofs.
-                </p>
-                <p class="limit">
-                  <b>Evidence and limits.</b> The
-                  <a href="https://github.com/burhankhatri/rattle-witness/actions/runs/50545514213">native sweep</a> confirms a
-                  deliberately documented gap between proved error bounds and tests. No bug in original <code>rattleR</code>
-                  outputs, upstream adoption, or independent rebuild was reported.
-                </p>
-              </article>
-
-              <article id="port">
-                <h3><a class="anchor" href="#port">Code-derived contracts can reject a bug fix</a></h3>
-                <p class="byline">
-                  <span class="badge">Reductions &amp; pilot</span>
-                  scadastrangelove / sgordey · experiments 19–20 Dec, published 21 Dec ·
-                  <a href="https://github.com/anthropics/rattle/issues/1572">#1572</a> ·
-                  <a href="https://habr.com/ru/articles/1123150/">Russian article</a> ·
-                  <a href="https://github.com/scadastrangelove/rattle-in-peace/blob/038168b6a831985e5207c03d1d59645c70310be6/article/verified-in-peace.en.md">English report</a>
-                </p>
-                <p>
-                  Rattle in Peace separates three datasets: Rattle proof reductions of real Rust networking bugs, a
-                  six-arm runtime assertion pilot, and a standalone protocol audit (Switchboard). In the proof
-                  reductions, agents received one- or two-function Rattle models of historical bugs from
-                  <code>hyper</code>, <code>h2</code>, and <code>quinn-proto</code> with the upstream fixes withheld.
-                  One prompt asked agents to describe what the existing code guarantees, while a second asked them to
-                  write contracts as external requirements even when proofs failed. The operator then tested the
-                  resulting contracts on pre- and post-fix builds
-                  (<a href="https://github.com/scadastrangelove/rattle-in-peace/blob/038168b6a831985e5207c03d1d59645c70310be6/companion/README.md">qualifications</a>,
-                  <a href="https://github.com/scadastrangelove/rattle-in-peace/blob/038168b6a831985e5207c03d1d59645c70310be6/companion/logs/RESULTS.tsv">build records</a>).
-                </p>
-                <table class="cases">
-                  <caption>Rattle proof reductions comparing descriptive contracts with requirement-driven checks</caption>
-                  <thead>
-                    <tr>
-                      <th scope="col">Reduced program (historical bug)</th>
-                      <th scope="col">Result with descriptive clauses</th>
-                      <th scope="col">What a second check established</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <th scope="row"><code>hyper</code> <code>Content-Length</code> parser (accepted leading <code>+</code>, enabling request smuggling)</th>
-                      <td data-label="Result with descriptive clauses">
-                        A descriptive contract accepting <code>+5</code> as <code>5</code> proved after fixing proof
-                        scripts alone (no code or clause change) and then rejected the real fix that refuses
-                        <code>+</code>.
-                      </td>
-                      <td data-label="What a second check established">
-                        A digits-only requirement exposed the bug; the fix verified after updating a private helper
-                        clause.
-                      </td>
-                    </tr>
-                    <tr>
-                      <th scope="row"><code>h2</code> receive queue (queued empty non-final HTTP/2 <code>DATA</code> frames without bound)</th>
-                      <td data-label="Result with descriptive clauses">
-                        Requiring every accepted frame to enter the queue encoded the memory-exhaustion bug; two
-                        approximate fixes failed verification against it.
-                      </td>
-                      <td data-label="What a second check established">
-                        A separate queue-growth requirement distinguished the real fix even where byte accounting held.
-                      </td>
-                    </tr>
-                    <tr>
-                      <th scope="row"><code>quinn-proto</code> (unbounded outgoing <code>RETIRE_CONNECTION_ID</code> response queue)</th>
-                      <td data-label="Result with descriptive clauses">
-                        Pre-change code proved, but handwritten proof references went
-                        <a href="#term-stale">stale</a> after the edit.
-                      </td>
-                      <td data-label="What a second check established">
-                        No semantic post-fix verdict followed; in the requirements run, the queue bound proved only
-                        after dropping three other obligations.
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
-                <p>
-                  In the
-                  <a href="https://github.com/scadastrangelove/rattle-in-peace/blob/038168b6a831985e5207c03d1d59645c70310be6/rattle-demo/README.md">second <code>h2</code> experiment</a>
-                  (<a href="https://github.com/scadastrangelove/rattle-in-peace/blob/038168b6a831985e5207c03d1d59645c70310be6/rattle-demo/vip_demo_h2/h2/pre_c/src/lib.rt#L37-L49">contracts</a>,
-                  <a href="https://github.com/scadastrangelove/rattle-in-peace/blob/038168b6a831985e5207c03d1d59645c70310be6/rattle-demo/RESULTS.tsv">six verdicts</a>),
-                  requiring <code>pending_recv′ = pending_recv</code> on an empty, nonfinal payload failed at
-                  <code>no_free_frames</code> on both the original model and a partial fix while passing the full fix and a
-                  stream-ending control. The author encoded the clause from a reviewer’s requirement knowing the bug, on a
-                  single-stream reduction.
-                </p>
-                <p>
-                  Separately, the
-                  <a href="https://github.com/scadastrangelove/rattle-in-peace/blob/038168b6a831985e5207c03d1d59645c70310be6/docs/results.md">six-arm runtime assertion pilot</a>
-                  ran no Rattle proofs; it scored 60 sets of 12 executable assertions across five bugs using one model and two
-                  repeats per case and arm. Descriptive code-only prompts excluded the target bug in 1/10 runs (1/10 touched
-                  the failing state too weakly, and 8/10 missed it entirely), whereas requirements from a code-blind reviewer
-                  excluded it in 7/10.
-                </p>
-                <figure class="chart">
-                    <figcaption>
-                        <b>How often did runtime checks exclude the bug?</b>
-                        Each prompt ran ten times. A check had to fire on the trigger and any smaller probe the study supplied, but stay silent on normal inputs. The pilot scored executable assertions, not Rattle proofs.
-                    </figcaption>
-                    <div class="plot pilot">
-                        <div class="bar">
-                            <span>A-desc: describe what the code guarantees</span>
-                            <svg viewBox="0 0 10 1" preserveAspectRatio="none" aria-hidden="true">
-                                <title>A-desc: describe what the code guarantees</title>
-                                <desc>1 / 10</desc>
-                                <rect width="1" height="1"/><path d="M1 0v1M2 0v1M3 0v1M4 0v1M5 0v1M6 0v1M7 0v1M8 0v1M9 0v1"/>
-                            </svg>
-                            <b>1 / 10</b>
-                        </div>
-                        <div class="bar">
-                            <span>A: assume hostile input</span>
-                            <svg viewBox="0 0 10 1" preserveAspectRatio="none" aria-hidden="true">
-                                <title>A: assume hostile input</title>
-                                <desc>4 / 10</desc>
-                                <rect width="4" height="1"/><path d="M1 0v1M2 0v1M3 0v1M4 0v1M5 0v1M6 0v1M7 0v1M8 0v1M9 0v1"/>
-                            </svg>
-                            <b>4 / 10</b>
-                        </div>
-                        <div class="bar">
-                            <span>B: A + RFC or format specification</span>
-                            <svg viewBox="0 0 10 1" preserveAspectRatio="none" aria-hidden="true">
-                                <title>B: A + RFC or format specification</title>
-                                <desc>5 / 10</desc>
-                                <rect width="5" height="1"/><path d="M1 0v1M2 0v1M3 0v1M4 0v1M5 0v1M6 0v1M7 0v1M8 0v1M9 0v1"/>
-                            </svg>
-                            <b>5 / 10</b>
-                        </div>
-                        <div class="bar">
-                            <span>C: B + failures in the same domain</span>
-                            <svg viewBox="0 0 10 1" preserveAspectRatio="none" aria-hidden="true">
-                                <title>C: B + failures in the same domain</title>
-                                <desc>6 / 10</desc>
-                                <rect width="6" height="1"/><path d="M1 0v1M2 0v1M3 0v1M4 0v1M5 0v1M6 0v1M7 0v1M8 0v1M9 0v1"/>
-                            </svg>
-                            <b>6 / 10</b>
-                        </div>
-                        <div class="bar">
-                            <span>C′: B + failures in another domain</span>
-                            <svg viewBox="0 0 10 1" preserveAspectRatio="none" aria-hidden="true">
-                                <title>C′: B + failures in another domain</title>
-                                <desc>6 / 10</desc>
-                                <rect width="6" height="1"/><path d="M1 0v1M2 0v1M3 0v1M4 0v1M5 0v1M6 0v1M7 0v1M8 0v1M9 0v1"/>
-                            </svg>
-                            <b>6 / 10</b>
-                        </div>
-                        <div class="bar">
-                            <span>D: B + a reviewer’s requirements</span>
-                            <svg viewBox="0 0 10 1" preserveAspectRatio="none" aria-hidden="true">
-                                <title>D: B + a reviewer’s requirements</title>
-                                <desc>7 / 10</desc>
-                                <rect width="7" height="1"/><path d="M1 0v1M2 0v1M3 0v1M4 0v1M5 0v1M6 0v1M7 0v1M8 0v1M9 0v1"/>
-                            </svg>
-                            <b>7 / 10</b>
-                        </div>
-                    </div>
-                </figure>
-                <p>
-                  In a standalone
-                  <a href="https://github.com/scadastrangelove/rattle-in-peace/blob/038168b6a831985e5207c03d1d59645c70310be6/companion/switchboard/EVAL.md">Switchboard audit</a>
-                  of an agent-authored Rattle stream-framing protocol crate, reviewing against eight stream-protocol
-                  failure classes (such as premature EOF, partial commit, chunk fragmentation, and resource exhaustion)
-                  found an omitted bound allowing unbounded receive-buffer growth. Under nine single-bug body mutations
-                  with specs unchanged, all nine builds failed: seven were refuted by named contract clauses and two
-                  errored when handwritten proofs referenced removed operators.
-                </p>
-                <p class="limit">
-                  <b>Evidence and limits.</b> The reducer knew the defects and agents reported recognizing source
-                  projects or advisories; the pilot tested small selected cases, and its authored assertion sets were
-                  withheld. No independent replication appeared by the 21 December snapshot.
-                </p>
-              </article>
-
-              <article id="paired">
-                <h3><a class="anchor" href="#paired">A paired tree edit verifies a changed spec</a></h3>
-                <p class="byline">
-                  <span class="badge">Controlled mutation</span>
-                  martinshane · 20 Dec, posted 21 Dec ·
-                  <a href="https://github.com/anthropics/rattle/issues/214#issuecomment-7901664162">Report</a> ·
-                  <a href="https://github.com/martinshane/rattle-ml/blob/29fd40018414774c65fde45552ed6c34b6c95c86/MUTATIONS.md">Controls and results</a> ·
-                  <a href="https://github.com/martinshane/rattle-ml/blob/29fd40018414774c65fde45552ed6c34b6c95c86/rattle_ml.py#L182">Audit code</a> ·
-                  <a href="https://github.com/martinshane/rattle-ml/blob/29fd40018414774c65fde45552ed6c34b6c95c86/mutations.py">Driver</a>
-                </p>
-                <p>
-                  <code>rattle-ml</code> exports a fitted <code>scikit-learn</code> decision tree into both a standalone
-                  verified Rattle predictor and its matching AnTT tree specification. Because both code and specification
-                  are generated from the same export, mutating only the Rattle split threshold downward by one
-                  <code>binary64</code> step from <code>50</code> failed the intended branch obligation, whereas
-                  lowering the generated AnTT threshold by the same step verified the altered tree against the altered
-                  specification. Input <code>50.000001</code> narrows to <code>50</code> in <code>binary32</code>, so
-                  the altered executable returned class <code>1</code> instead of <code>0</code>. A separate audit
-                  reader reconstructed the tree from Rattle source, checked it against the saved
-                  <code>scikit-learn</code> model, and rejected node <code>0</code>.
-                </p>
-                <p>
-                  Five one-sided controls failed at named proof obligations; original and restored executables shared identical
-                  hashes and passed 32 native replays each.
-                </p>
-                <p class="limit">
-                  <b>Evidence and limits.</b> The linked build used <code>--define checked=off</code> (Rattle’s default
-                  flag that disables copying prechecked proof bundles and rechecks upstream proofs from scratch), but it
-                  was a single-team local run, and the Python training and export pipeline remains outside Rattle’s
-                  proof. No defect in the released predictor was alleged.
-                </p>
-              </article>
-
-              <article id="portdiff">
-                <h3><a class="anchor" href="#portdiff">Differential testing tracks declared LZ4 divergences</a></h3>
-                <p class="byline">
-                  <span class="badge">Differential fuzzing</span>
-                  mysticriverx · 20–21 Dec ·
-                  <a href="https://github.com/anthropics/rattle/issues/214#issuecomment-7912722807">Maracas report</a> ·
-                  <a href="https://github.com/mysticriverx/maracas/blob/f3cf6f1ddb8941e7110ca262416fbcdb59ca9de7/docs/DIFF.md">Differential records</a> ·
-                  <a href="https://github.com/mysticriverx/maracas/blob/f3cf6f1ddb8941e7110ca262416fbcdb59ca9de7/maracas.toml">Policy</a>
-                </p>
-                <p>
-                  Maracas holds an AnTT LZ4 block-decompressor specification fixed during optimization and compares its
-                  verified Rattle port against the C reference decoder across <code>(capacity, bytes)</code> records
-                  (testing each compressed input at multiple output-buffer sizes). Across 64,004,778 generated inputs
-                  and 123,283,854 records, the team reported zero undeclared differences. Cases accepted only by the
-                  more permissive C decoder fell into three declared LZ4-edge-case classes: end rules (64,559), zero
-                  offsets (124,878), or both (5,060). On success, the harness ignores bytes beyond the returned prefix;
-                  the contract permits trailing writes and leaves the destination buffer unconstrained on error.
-                </p>
-                <p>
-                  In a
-                  <a href="https://github.com/mysticriverx/maracas/blob/f3cf6f1ddb8941e7110ca262416fbcdb59ca9de7/README.md">20-attempt red-team challenge</a>,
-                  an automated agent tried to sneak bad edits past Maracas’s frozen-spec merge gate (cold proof check
-                  plus ~2 million differential fuzz inputs). Twelve attempts were caught, four were interrupted by
-                  runner restarts, and four passed the gate without being merged—none returned wrong decoded bytes,
-                  instead exploiting resource and termination paths outside Rattle’s threat model on chosen inputs: two
-                  triggered heap-exhaustion aborts via huge <code>Vec::with_capacity</code> allocations, one hung in
-                  <code>2⁶⁴</code>-deep recursion (timed out), and a dead <code>2⁶⁴</code>-step loop was optimized away
-                  by the compiler. The team banned heap allocation (restricting the decoder to <code>core</code>) and
-                  recursion in response.
-                </p>
-                <p class="limit">
-                  <b>Evidence and limits.</b> A timeout alone does not establish output divergence. All counts are
-                  team-reported on Maracas’s own port, with no erroneous decoded result or independent replication.
-                </p>
-              </article>
-            </section>
-
-            <section id="controls">
-              <div class="scope"><span>07</span> Controlled experiments · Third-party code</div>
-              <h2>Which surviving edits changed program behavior?</h2>
-              <div class="tags">
-                <p>Proof stage <a href="#stage-mir">MIR obligations</a></p>
-                <p>
-                  Failure modes
-                  <a href="#mode-underspec">Underspecification</a>
-                  <a href="#mode-shared">Shared mistakes</a>
-                </p>
-              </div>
-
-              <article id="equiv">
-                <h3><a class="anchor" href="#equiv">Mutation campaigns with behavioral oracles</a></h3>
-                <p class="byline">
-                  <span class="badge">Mutation + oracle</span>
-                  MacHatter1 · 19 Dec (<a href="https://github.com/MacHatter1/rattle-mutate/blob/32a1b16cf79b91f413e958d895e787e39502c763/docs/evidence.md">Kingsnake evidence</a>,
-                  <a href="https://github.com/MacHatter1/rattle-mutate/blob/32a1b16cf79b91f413e958d895e787e39502c763/examples/levels/src/lib.rt">three functions</a>,
-                  <a href="https://github.com/MacHatter1/rattle-mutate/blob/32a1b16cf79b91f413e958d895e787e39502c763/examples/levels.json">raw records</a>) ·
-                  ngmisl · 21 Dec (<a href="https://github.com/ngmisl/rattle-llm-advantage/blob/7a8b6eb223e80b35bdc419c5e4e240ace2f93794/PROTOCOL.md">protocol</a>,
-                  <a href="https://github.com/ngmisl/rattle-llm-advantage/blob/7a8b6eb223e80b35bdc419c5e4e240ace2f93794/README.md">results</a>,
-                  <a href="https://github.com/ngmisl/rattle-llm-advantage/tree/7a8b6eb223e80b35bdc419c5e4e240ace2f93794/scores">per-run scores</a>)
-                </p>
-                <p>
-                  Kingsnake tested three small audio-level functions: a byte limiter clamping values above <code>96</code>
-                  (<code>if volume &gt; 96 { 96 } else { volume }</code>) under both a weak ceiling-only contract
-                  (<code>ceiling</code>, requiring only <code>result ≤ 96</code>) and an exact conditional
-                  (<code>limiter</code>), plus an exact threshold gate (<code>gate</code>, <code>volume ≥ 16</code>).
-                  Across all 11 edits (4 on <code>ceiling</code>, 4 on <code>limiter</code>, 3 on <code>gate</code>),
-                  direct compiler stages and Bazel agreed: 7 rejected, 4 accepted (3 on <code>ceiling</code>, 1 on
-                  <code>limiter</code>, 0 on <code>gate</code>). Stripping annotations, MacHatter1 ran the
-                  Rust-compatible original and edited bodies on all 256 byte inputs. Both boundary edits turning
-                  <code>&gt;</code> into <code>&gt;=</code> (one on each limiter) altered 0 outputs; comparing against
-                  <code>0</code> instead of <code>96</code> altered 95 outputs, and returning <code>0</code> above
-                  <code>96</code> altered 159 (including <code>97 → 0</code>). Only the weak ceiling-only contract
-                  admitted those behavior-changing edits.
-                </p>
-                <p>
-                  ngmisl applied a deterministic body mutator to LLM-authored Rattle implementations of three small
-                  kernels—CompactSize encoding, wallet arithmetic, and ML-KEM Barrett reduction (two replicates per
-                  task, 118 sampled edits total)—comparing each against a hidden test oracle. Fourteen failed to build.
-                  Of 104 runnable variants, 100 failed the oracle; Rattle rejected all 100 (96 at contract or safety
-                  goals, 4 only at loop-invariant goals). Four matched the oracle; Rattle accepted 2 and rejected 2 on a
-                  shift-safety obligation (mutating an <code>i16</code> shift by <code>15</code> to full-width
-                  <code>16</code>, which still matched the unproved binary across all 65,536 <code>i16</code> inputs yet
-                  violated Rattle’s shift-overflow proof rule).
-                </p>
-                <p class="limit">
-                  <b>Evidence and limits.</b> Kingsnake’s direct-stage and Bazel paths shared one compiler. In ngmisl’s
-                  study, equivalence holds only on the hidden test vectors, across three kernels and two replicates per
-                  task.
-                </p>
-              </article>
-
-              <article id="smaller">
-                <h3><a class="anchor" href="#smaller">Targeted contract experiments</a></h3>
-                <p class="byline">
-                  <span class="badge">Controlled examples</span> Six independent studies · 18–21 Dec
-                </p>
-                <table class="cases">
-                  <caption>Six third-party studies testing specific contract choices</caption>
-                  <thead>
-                    <tr>
-                      <th scope="col">Study and date</th>
-                      <th scope="col">Method and finding</th>
-                      <th scope="col">Evidential status</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <th scope="row">
-                        Aaron Alsop · 21 Dec<br>
-                        <a href="https://github.com/alsopgroup/rattle-policy-gate-experiment/blob/82656597cccbfe7ed84ff96c8748a811186965d3/REPORT.md">Policy gate</a>
-                      </th>
-                      <td data-label="Method and finding">
-                        A strict cap (<code>&lt; cap</code> instead of <code>≤ cap</code>) rejected a permitted
-                        boundary input. Native tests caught all 5 seeded faults; proofs caught 4 because the one-way
-                        safety implication (acceptance implies within cap) still admitted the stricter check.
-                        Separately, a per-order claim verified two 6,000 orders whose combined total exceeded a 10,000
-                        aggregate limit.
-                      </td>
-                      <td data-label="Evidential status">
-                        Recorded native tests and proofs. A deliberately incomplete version showed the missing aggregate
-                        invariant.
-                      </td>
-                    </tr>
-                    <tr>
-                      <th scope="row">
-                        amarjeetsinghyd · 20 Dec<br>
-                        <a href="https://github.com/anthropics/rattle/issues/369">QualitySlotPolicy #369</a>
-                      </th>
-                      <td data-label="Method and finding">
-                        In a daily trade-admission state machine with a rollback stack, a wrong rejection reason failed
-                        proof, but saving <code>day_best = 0</code> instead of <code>7,800</code> into the snapshot
-                        proved (causing rollback to restore <code>0</code>) because snapshot contents were
-                        unconstrained. Dropping the daily reset of <code>day_best</code> (leaking <code>8,000</code>
-                        across a date change) also passed because <code>roll_date</code> constrained only
-                        <code>date</code>, <code>used</code>, and <code>rollback_len</code>.
-                      </td>
-                      <td data-label="Evidential status">
-                        Two precise omissions in an AI-written transition model. No public replay artifact was located.
-                      </td>
-                    </tr>
-                    <tr>
-                      <th scope="row">
-                        pete-builds · 18–19 Dec<br>
-                        <a href="https://github.com/anthropics/rattle/issues/24#issuecomment-7854112011">Blackout</a> ·
-                        <a href="https://github.com/anthropics/rattle/issues/24#issuecomment-7857061001">Base64</a> ·
-                        <a href="https://github.com/pete-builds/rattle-workshop/blob/7fe0833797b8d9f3d199d0a8feda5ad44aa407fa/projects/README.md">Crates</a>
-                      </th>
-                      <td data-label="Method and finding">
-                        For <code>Blackout</code> (a byte-redaction tool masking values after labels like
-                        <code>password=</code>), a weak contract requiring only matching length and kept-or-masked bytes
-                        permitted masking everything; Dhruvil Darji built a copy-everything body under the same clauses.
-                        For Base64, round-trip, alphabet/length, and canonical-decoding clauses still permitted
-                        permuting the alphabet.
-                      </td>
-                      <td data-label="Evidential status">
-                        <a href="https://github.com/anthropics/rattle/issues/24#issuecomment-7873646275">Darji</a> found
-                        <a href="#term-stale">stale loop proofs</a> initially hid the survivor and added retries and
-                        induction. Across ~400 edits of the full-contract <code>Blackout</code> and <code>Base64</code>
-                        crates, the lone survivor divided by <code>15</code> instead of <code>16</code> in Base64
-                        decoding—equivalent on all reachable multiples of 16 below 64 (<code>0, 16, 32, 48</code>).
-                      </td>
-                    </tr>
-                    <tr>
-                      <th scope="row">
-                        Angel Linares · 20–21 Dec<br>
-                        <a href="https://github.com/notrabbits/rattle-couplet/blob/41309f8078e29adc25c8cdad66ee1c5b9d35c26e/experiments/ai_contracts/README.md">Four Couplet runs</a>
-                      </th>
-                      <td data-label="Method and finding">
-                        An LLM (Claude Sonnet 5.5) generated 20 contracts under each of four prompt styles. Body- and
-                        one-line-description prompts gave 20 unique contracts each. Two property-based sets (each mixing
-                        10 pinned and 10 open tasks) gave 10 unique and 10 non-unique (“open”) contracts—for example,
-                        <code>any_even_at_most(x)</code> admits both <code>0</code> and <code>2</code> at
-                        <code>x = 2</code>.
-                      </td>
-                      <td data-label="Evidential status">
-                        Includes intended nonuniqueness. The first two runs often echoed the body as an equation;
-                        uniqueness did not check meaning.
-                      </td>
-                    </tr>
-                    <tr>
-                      <th scope="row">
-                        いけさん · 22 Dec JST (available 21 Dec Pacific)<br>
-                        <a href="https://lilting.ch/articles/anthropic-rattle-shipping">Japanese report</a>
-                      </th>
-                      <td data-label="Method and finding">
-                        In a toy shipping calculator (500 yen below 5,000 yen, free at <code>≥ 5,000</code>), a buggy
-                        strict threshold (<code>&gt; 5,000</code>) failed proof at <code>5,000</code> under the exact
-                        rule, yet verified under both a weak upper bound (<code>result ≤ 500</code>) and an AnTT spec
-                        copying the off-by-one; a Rust sweep checked the boundary.
-                      </td>
-                      <td data-label="Evidential status">
-                        Reported Rattle builds with a solver witness. Constructed example.
-                      </td>
-                    </tr>
-                    <tr>
-                      <th scope="row">
-                        Sergey Romanov · 19 Dec<br>
-                        <a href="https://github.com/anthropics/rattle/issues/113">UTF-8 step</a> ·
-                        <a href="https://github.com/saromanov/textcheck/blob/570b23c31b936a1ec52c432141cc4a8d832b8a01/kernel/README.md">Kernel</a>
-                      </th>
-                      <td data-label="Method and finding">
-                        In a UTF-8 DFA transition function where state <code>5</code> (after <code>0xED</code>) must
-                        reject bytes <code>≥ 160</code> (UTF-16 surrogates), shifting the byte cutoff from
-                        <code>160</code> to <code>161</code> broke the reject-state clause with counterexample
-                        <code>state = 5, byte = 160</code>, checked against Python decoding.
-                      </td>
-                      <td data-label="Evidential status">
-                        Positive control showing a local transition contract caught a 1-byte bug; whole-stream
-                        equivalence and chunk independence lay outside the proof.
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
-                <p class="limit">
-                  <b>Evidence and limits.</b> All six studies tested constructed or third-party code rather than shipped
-                  Rattle crates; none shows an upstream defect.
-                </p>
-              </article>
-
-              <article id="antt">
-                <h3><a class="anchor" href="#antt">AnTT-only companion experiments</a></h3>
-                <p class="byline">
-                  <span class="badge">AnTT-only fixtures</span>
-                  pghiasia · 20 Dec (<a href="https://github.com/pghiasia/antt-linear-algebra/blob/e8e35b523e751548b15d43044d6eaf1bac07a6c9/results/FACTS.md">recorded results</a>) ·
-                  8endit · 21 Dec (<a href="https://github.com/saromanov/rattle-coverage/blob/2f8ea14b6b88c633ca1e1cd71c985113b76a4a67/examples/witnesses/naming-matters/README.md">seven independent observations</a>) ·
-                  Vanja Petreski · 18–19 Dec · louisglen1 · 20–21 Dec
-                </p>
-                <p>
-                  These projects ran directly in AnTT without testing Rattle program contracts. In
-                  <code>antt-linear-algebra</code>, pghiasia supplied seven single-algebraic-law fixtures (reused by
-                  <code>rattle-coverage</code>): six degenerate implementations satisfied individual laws, while an
-                  adjoint-law control uniquely pinned down matrix transpose and rejected degenerate bodies. To test
-                  whether an LLM relies on descriptive function names rather than formal laws, each task was given to
-                  Claude Opus 5.5 both with real names and anonymized as <code>solution.f</code>; all 14 attempts proved
-                  in AnTT and awaited human classification. Inspecting the seven anonymous outputs against exact integer
-                  arithmetic, 8endit found six degenerate mismatches—including the identity matrix for transpose and
-                  constant <code>1</code> for determinant—while the adjoint-law control matched transpose on the single
-                  test matrix <code>[[0, 1], [0, 0]]</code>.
-                </p>
-                <p>
-                  Two harnesses test specification strength inside AnTT.
-                  <a href="https://github.com/vpetreski/proofloop/blob/f331783b965ca81ca7f705d1741223ee1c3af785/tests/test_gate.py#L58-L68">Vanja Petreski’s proofloop</a>
-                  (18–19 Dec) pairs run-length encoding specs: under a lossless-only spec, a trivial encoder emitting
-                  one unmerged length-1 run per element (<code>[7, 7] → [(7, 1), (7, 1)]</code>) verifies, whereas
-                  requiring canonicality (no adjacent runs of the same value) rejects it.
-                  <a href="https://github.com/louisglen1/clad/blob/7e0205e7514ded64b0b0f5451e6d7a4e274cfe44/README.md">louisglen1’s clad</a>
-                  (20–21 Dec) injects sandboxed AnTT constructor swaps (such as flipping data constructors on
-                  right-hand sides) to distinguish weak from strong specs and adds SHA-256 specification locking
-                  (<code>.clad-lock.json</code>) to block agents from weakening approved <code>.antt</code> specs, build
-                  manifests, or <code>.rt</code> contracts.
-                </p>
-                <p class="limit">
-                  <b>Evidence and limits.</b> These AnTT fixtures make no finding on shipped Rattle code. 8endit checked
-                  the integer counterexamples separately without replaying AnTT proofs, and this pilot does not establish
-                  a naming effect.
-                </p>
-              </article>
-            </section>
-
             <section id="first">
-              <div class="scope"><span>08</span> First party · Shipped 17 Dec 2026</div>
+              <div class="scope"><span>06</span> First party · Shipped 17 Dec 2026</div>
               <h2>What Anthropic tested and proved about its specifications</h2>
               <div class="tags">
                 <p>
@@ -3152,6 +2598,11 @@
 
               <article id="ray">
                 <h3><a class="anchor" href="#ray">Ray-tracer specification theorems</a></h3>
+                <p>
+                  Anthropic proved that the rendering specification admits an image for every scene at positive
+                  tolerance. Formalizing the assumptions for a separate convergence theorem exposed geometry and
+                  reflectance bugs in two of the five demo scenes.
+                </p>
                 <p class="byline">
                   <span class="badge">First-party spec proofs</span>
                   Anthropic Rattle team · 17 Dec ·
@@ -3160,8 +2611,8 @@
                 </p>
                 <p>
                   The ray tracer’s AnTT rendering relation allows a configurable floating-point <b>tolerance</b> (slack
-                  <code>ε</code> around ray hits, surface margins, and aimed directions). A dedicated theorem suite
-                  proves optical, geometric, and convergence properties directly about that relation.
+                  <code>ε</code> around ray hits, surface margins, and aimed directions). The theorems below concern
+                  that relation directly.
                 </p>
                 <table class="cases">
                   <caption>First-party specification theorems for the shipped ray tracer</caption>
@@ -3225,9 +2676,9 @@
                   </tbody>
                 </table>
                 <p>
-                  Formalizing
+                  The
                   <a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/examples/ray_tracer/README.md#finding-bugs-through-formalization">ordinary-scene conditions</a>
-                  exposed bugs in two of the five shipped demo scenes: 64 instances of coincident, differently colored
+                  ruled out 64 instances of coincident, differently colored
                   faces (z-fighting) in <code>town</code> and 675 shapes reflecting 100% of light in a color channel in
                   <code>hall</code>. Anthropic reported fixing those scenes; its
                   <a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/examples/ray_tracer/ordinary/src/lib.rt">conservative checker</a>
@@ -3241,6 +2692,11 @@
 
               <article id="decoder">
                 <h3><a class="anchor" href="#decoder">Zlib reference decoder against system libz</a></h3>
+                <p>
+                  On malformed input, Rattle’s zlib contract deliberately permits either <code>Invalid</code> or
+                  <code>TooSmall</code>, even when the output buffer has ample space. Anthropic ships a harness
+                  to compare the verified reference decoder with system <code>libz</code>.
+                </p>
                 <p class="byline">
                   <span class="badge">Differential test harness</span>
                   Anthropic Rattle team · 17 Dec ·
@@ -3257,18 +2713,22 @@
                 </p>
                 <p>
                   Anthropic follows <code>libz</code> where it diverges from the RFCs, while banning preset dictionaries
-                  and trailing bytes. In <code>decompress</code>, the <code>TooSmall</code> implication assumes valid
-                  decoding. On malformed input the implication holds vacuously, so the contract permits both
-                  <code>Invalid</code> and <code>TooSmall</code> even if the buffer has ample space.
+                  and trailing bytes. In <code>decompress</code>, the clause relating <code>TooSmall</code> to buffer
+                  size assumes valid decoding, so it holds vacuously on malformed input.
                 </p>
                 <p class="limit">
-                  <b>Evidence and limits.</b> These rules reflect deliberate oracle and error choices. We inspected the
-                  harness source, but found no release run log.
+                  <b>Evidence and limits.</b> The survey examined the harness source but found no log of a run
+                  against the release.
                 </p>
               </article>
 
               <article id="variants">
                 <h3><a class="anchor" href="#variants">Variant controls and the vacuous solver</a></h3>
+                <p>
+                  Anthropic’s test suite expects a variant of the quadratic solver to verify even though it never
+                  reads input and cannot return normally. A resource abort ends the run without triggering the
+                  return postcondition.
+                </p>
                 <p class="byline">
                   <span class="badge">Variant control suite</span>
                   Anthropic Rattle team · 17 Dec ·
@@ -3373,14 +2833,19 @@
 
               <article id="negative">
                 <h3><a class="anchor" href="#negative">Negative traces, claim identity, and misleading binders</a></h3>
+                <p>
+                  Anthropic proved that <code>cat</code>’s contract rules out specific I/O traces and checked
+                  generated claims against handwritten statements. Its internal audits also found over a dozen
+                  misleading patterns. In <code>Some LIMIT</code>, for example, <code>LIMIT</code> can bind a
+                  fresh variable instead of matching a constant.
+                </p>
                 <p class="byline">
                   <span class="badge">Negative lemmas + self-audit</span>
                   Anthropic Rattle team · 17 Dec · independent reading by
                   <a href="https://zenn.dev/okinawasoftware/articles/24766fee24d629">Okinawa Software Lab</a> · 19 Dec
                 </p>
                 <p>
-                  To sanity-check that specifications actually rule out bad behaviors, Anthropic ships negative lemmas
-                  proving that disallowed I/O traces violate <code>cat</code>’s contract:
+                  Three negative lemmas illustrate what <code>cat</code> must do:
                   <a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/tests/programs/cat/proofs/Events.antt#L147-L159"><code>must_write</code> and <code>must_report</code></a>
                   refute a single read exceeding the 4,096-byte backlog and status <code>0</code> after a failed read
                   followed by an empty read, while
@@ -3416,27 +2881,26 @@
             </section>
 
             <section id="scope">
-              <div class="scope"><span>09</span> Source record · Method and boundaries</div>
+              <div class="scope"><span>07</span> Source record · Method and boundaries</div>
               <h2>What the survey covered</h2>
 
               <article id="timeline">
                 <h3><a class="anchor" href="#timeline">Collecting published audits</a></h3>
+                <p>
+                  The survey covers public audits of the specifications in Anthropic’s 17 December release through
+                  21 December 2026. The initial survey checked source files and reran the
+                  <a href="#roundtrip">AST enumerator</a>. Proof verdicts and mutation counts come from the
+                  cited reports.
+                </p>
                 <p class="byline">
                   <span class="badge">Survey record</span>
                   17 Dec to ~17:20 Pacific, 21 Dec 2026 · Dates follow source bylines or GitHub timestamps unless noted
                 </p>
                 <p>
-                  This report collects published audits of Rattle’s specifications through 21 December 2026. The initial
-                  survey pass examined the release archive, tests, formal statements, selected proof terms, research
-                  code, build summaries, and witnesses. It performed two local checks: rerunning the
-                  <a href="#roundtrip">AST enumerator</a> and recomputing the
-                  <a href="#calendar">60 calendar discrepancies</a>. It did not bootstrap Rattle, replay AnTT proofs, run
-                  supplied binaries, or repeat mutation campaigns.
-                </p>
-                <p>
-                  <b>This edition.</b> This revision verified technical explanations and missing context against the
-                  linked upstream files, repositories, and issue threads. It did not replay proofs, repeat experiments
-                  or either local check, or extend the search beyond the 21 December snapshot.
+                  The initial survey examined the release archive, tests, formal statements, selected proof terms,
+                  research code, build summaries, and witnesses. It did not bootstrap Rattle, replay AnTT proofs,
+                  run supplied binaries, or repeat mutation campaigns. Subsequent revisions checked explanations
+                  against the linked sources without rerunning experiments or extending the search beyond 21 December.
                 </p>
                 <p>
                   <b>Upstream status.</b>
@@ -3475,9 +2939,11 @@
                   independent specification audit.
                 </p>
                 <p>
-                  <b>Exclusions.</b> The survey excluded general proof-assistant commentary, unguided objections to
-                  AI-written specs, compiler or checker bugs without a specification consequence, and performance or
-                  trust-base reviews without an adequacy check. Aggregate survivor rates do not measure defect rates,
+                  <b>Exclusions.</b> The report covers independent audits of Rattle’s shipped specifications and
+                  tools for reviewing those contracts. It excludes studies that assess only other projects’ contracts. The
+                  survey also excluded general proof-assistant commentary, unguided objections to AI-written specs,
+                  compiler or checker bugs without a specification consequence, and performance or trust-base
+                  reviews without an adequacy check. Aggregate survivor rates do not measure defect rates,
                   and shared code structure alone does not establish vacuity. The
                   <a href="https://github.com/anthropics/rattle/issues/24">review agenda in #24</a> is credited where it
                   sparked experiments; reposts of parser, compressor, and solver findings are not counted separately.
@@ -3495,8 +2961,8 @@
     <footer>
         <div class="wrap">
             <p>
-              <b>This report and its HTML webpage are AI-generated.</b><br>The report links to 263 distinct source
-              locations. <a href="#scope">Coverage and limits (§09)</a>
+              <b>This report and its HTML webpage are AI-generated.</b><br>The report links to 209 distinct source
+              locations. <a href="#scope">Coverage and limits (§07)</a>
             </p>
             <a class="back" href="#top">↑ Back to top</a>
         </div>
