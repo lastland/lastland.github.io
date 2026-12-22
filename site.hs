@@ -2,7 +2,7 @@
 {-# LANGUAGE OverloadedStrings #-}
 import           Control.Monad (filterM)
 import           Courses
-import           Data.List (isPrefixOf, sortOn)
+import           Data.List (isPrefixOf, sort, sortOn)
 import           Data.Ord (Down (..))
 import           Data.String (fromString)
 import           Hakyll
@@ -388,6 +388,10 @@ main = do
             route   idRoute
             compile copyFileCompiler
 
+        match "reports/*.html" $ do
+            route   idRoute
+            compile copyFileCompiler
+
         match "mysteries/arith/*" $ do
             route   idRoute
             compile copyFileCompiler
@@ -467,20 +471,19 @@ main = do
                 renderAtom feedConfiguration postCtx posts
 
         -- Sitemap and robots.txt, created like the feed: the sitemap lists
-        -- the canonical public pages only — home, blog, publications, AI Notes, every
-        -- course page, published posts — mirroring the order of the pages
-        -- that list them. Drafts (unlisted and noindex), the feed, the
-        -- copied assets, and the deliberately unlinked mysteries apps stay
-        -- out; robots.txt allows all crawlers and points at the sitemap.
+        -- the canonical public pages only. Courses and published posts follow
+        -- their listing order; standalone reports have no index, so sort by path.
         create ["sitemap.xml"] $ do
             route idRoute
             compile $ do
                 courses <- sortCourses =<< loadAllStrings "courses/*"
                 posts   <- sortPosts =<< publishedPosts =<< loadAllStrings "posts/*"
+                reports <- sort <$> getMatches "reports/*.html"
                 urls    <- mapM routeUrl $
                     [ "index.html", "blog.html", "publication.html", "ai-notes.md" ]
                         ++ map itemIdentifier courses
                         ++ map itemIdentifier posts
+                        ++ reports
                 makeItem (sitemapXml urls)
 
         create ["robots.txt"] $ do
