@@ -82,7 +82,7 @@
         button { border: 0; background: transparent; padding: 0; min-height: var(--target); }
         button:hover { background: var(--tint); }
         .icon { width: 1.15em; height: 1.15em; flex: none; vertical-align: -.2em; }
-        .eyebrow, .scope, .status {
+        .eyebrow, .scope {
             font: 600 var(--fs-xs)/1.4 var(--font-body);
             letter-spacing: .115em;
             text-transform: uppercase;
@@ -129,33 +129,21 @@
         .notice { padding-left: var(--space-5); border-left: 3px solid var(--accent); font-size: var(--fs-base); line-height: 1.5; color: var(--text-light); }
         .notice b { display: block; font-size: var(--fs-prose); color: var(--text); line-height: 1.35; text-wrap: balance; }
         .notice p { margin-top: var(--space-3); }
-        main {
+        main, .findings > div {
             display: grid;
             grid-template-columns: 15.5rem minmax(0, 1fr);
             column-gap: clamp(2rem, 6vw, 5.5rem);
+        }
+        main {
             row-gap: var(--space-7);
             align-items: start;
             padding-block: var(--space-6) var(--space-8);
         }
         #overview { grid-column: 1 / -1; }
-        #overview h2 { margin-bottom: var(--space-4); color: var(--text-light); }
-        .stats { display: grid; grid-template-columns: repeat(5, 1fr); border-block: var(--rule); }
-        .stat {
-            display: flex;
-            flex-direction: column;
-            gap: var(--space-2);
-            position: relative;
-            padding: var(--space-4) var(--space-5) var(--space-5);
-            text-decoration: none;
-            font-size: var(--fs-base);
-            line-height: 1.45;
-        }
-        .stat + .stat { border-left: var(--rule); }
-        .stat:hover, .stat:focus-visible { background: var(--tint); }
-        .value { font: 400 clamp(2.25rem, 3.8vw, 3.125rem)/1.12 var(--font-display); }
-        .value small { font-size: .6em; color: var(--text-light); white-space: nowrap; }
-        .stat .icon { position: absolute; right: var(--space-3); top: var(--space-4); color: var(--accent-dark); }
-        .takeaway { color: var(--text); }
+        #overview h2 { margin-bottom: var(--space-3); color: var(--text-light); }
+        #overview > p { font-size: var(--fs-lead); line-height: 1.45; }
+        .findings { margin-top: var(--space-5); border-bottom: var(--rule); font-size: var(--fs-base); line-height: 1.5; }
+        .findings dt { color: var(--primary); font-size: var(--fs-prose); }
 
         /* Contents and wayfinding */
         nav {
@@ -188,6 +176,7 @@
 
         /* The SVG track and its notes share four equally spaced stops. */
         .boundaries h2 { font-size: clamp(2rem, 3vw, 2.4rem); }
+        .boundaries figcaption p { margin-top: var(--space-3); font-size: var(--fs-base); }
         .flow {
             display: grid;
             grid-template-columns: 8rem minmax(0, 1fr);
@@ -207,26 +196,44 @@
         .flow li { display: flex; flex-direction: column; justify-content: center; padding-block: var(--space-4); font-size: var(--fs-base); line-height: 1.45; }
         .flow li + li { border-top: var(--rule); }
         .stage { display: flex; align-items: baseline; gap: var(--space-2); flex-wrap: wrap; margin-bottom: var(--space-1); }
-        .status { color: var(--primary); font-size: .725rem; }
+        .status { color: var(--primary); font-size: var(--fs-xs); font-weight: 600; }
         .flow li:first-child .status { color: var(--accent-cool-dark); }
         .flow li:last-child .status { color: var(--accent-dark); }
         .stage b { font-weight: 600; }
-        .refs { color: var(--text-light); font-size: var(--fs-sm); }
-        .refs a { margin-right: var(--space-2); }
+        .refs { display: inline-flex; flex-wrap: wrap; gap: var(--space-1) var(--space-2); font-size: var(--fs-sm); }
+        .refs a { white-space: nowrap; }
         .stage .refs { margin-left: auto; }
-        .stage .refs a, dd .refs a { margin: 0 0 0 var(--space-2); white-space: nowrap; }
         details { border-block: var(--rule); font-size: var(--fs-base); }
         details + details { border-top: 0; }
         summary { font-size: var(--fs-prose); padding: var(--space-4) 0; font-weight: 600; }
         summary:hover { color: var(--accent-dark); }
-        dl { padding-bottom: var(--space-4); }
-        dl > div { display: grid; grid-template-columns: 1fr 2.3fr; gap: var(--space-4); padding: var(--space-3) 0; border-top: var(--rule); }
+        details dl { padding-bottom: var(--space-4); }
+        details dl > div { display: grid; grid-template-columns: 1fr 2.3fr; gap: var(--space-4); }
+        dl > div { padding: var(--space-3) 0; border-top: var(--rule); }
         dt { font-weight: 600; }
+        .flow li:target, dl > div:target { background: var(--tint); outline: var(--space-2) solid var(--tint); }
 
         /* Findings and evidence */
         section { margin-top: var(--space-8); padding-top: var(--space-5); border-top: 2px solid var(--primary); }
         .scope { margin-bottom: var(--space-4); color: var(--text-light); }
         .scope span { font: 600 var(--fs-base) var(--font-mono); color: var(--accent-dark); }
+        .tags, .tags p { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2); }
+        .tags {
+            margin-top: var(--space-4);
+            column-gap: var(--space-5);
+            font-size: var(--fs-sm);
+            line-height: 1.4;
+            color: var(--text-light);
+        }
+        .tags a {
+            padding: var(--space-1) var(--space-3);
+            border: var(--rule);
+            border-radius: var(--space-4);
+            background: var(--tint);
+            text-decoration: none;
+        }
+        .tags a[href^="#mode-"] { background: var(--bg-alt); color: var(--accent-dark); }
+        .tags a:is(:hover, :focus-visible) { border-color: currentColor; text-decoration: underline; }
         article { margin-top: var(--space-6); }
         article + article { border-top: var(--rule); padding-top: var(--space-6); }
         article p { margin-top: var(--space-4); }
@@ -315,9 +322,7 @@
 
         @media (max-width: 68rem) {
             .hero { gap: var(--space-6); grid-template-columns: minmax(0, 1fr) 17rem; }
-            .stat { padding: var(--space-3); }
-            .stat .icon { position: static; margin-top: auto; }
-            main { column-gap: var(--space-6); grid-template-columns: 13rem minmax(0, 1fr); }
+            main, .findings > div { column-gap: var(--space-6); grid-template-columns: 13rem minmax(0, 1fr); }
             .flow { padding: 0 var(--space-4); gap: var(--space-4); grid-template-columns: 6rem minmax(0, 1fr); }
             .stage .refs { margin-left: 0; }
         }
@@ -327,7 +332,9 @@
             .notice { padding-left: var(--space-4); }
             .notice p { margin-top: var(--space-2); }
             .lead { max-width: none; }
-            main { grid-template-columns: minmax(0, 1fr); padding-top: 0; row-gap: var(--space-5); }
+            main, .findings > div { grid-template-columns: minmax(0, 1fr); }
+            main { padding-top: 0; row-gap: var(--space-5); }
+            .findings > div { row-gap: var(--space-1); }
             nav { position: static; grid-row: 1; max-height: none; margin: 0; padding: var(--space-3) 0; }
             nav .back { display: none; }
             .nav-ready { scroll-padding-top: 4.25rem; }
@@ -345,11 +352,6 @@
             #current { margin-left: auto; font-size: var(--fs-sm); color: var(--text-light); font-weight: 400; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
             .nav-ready #links { position: absolute; width: 100%; overflow-y: auto; max-height: calc(100dvh - 5rem); padding: var(--space-2); background: var(--bg); border: var(--rule); }
             .nav-ready #menu[aria-expanded=false] + #links { display: none; }
-            .stats { grid-template-columns: repeat(6, 1fr); }
-            .stat { grid-column: span 2; padding: var(--space-4); }
-            .stat .icon { position: absolute; }
-            .stat:nth-child(n+4) { grid-column: span 3; border-top: var(--rule); }
-            .stat:nth-child(4) { border-left: 0; }
             section { margin-top: var(--space-7); }
         }
         @media (max-width: 40rem) {
@@ -358,18 +360,14 @@
             .dateline { gap: var(--space-2); font-size: var(--fs-xs); }
             .dateline::before { width: var(--space-4); }
             .release { font-size: var(--fs-xs); }
-            .stats { display: block; }
-            .stat { display: grid; grid-template-columns: minmax(5.5rem, 31%) 1fr 1em; align-items: center; padding: var(--space-3) 0; font-size: var(--fs-sm); }
-            .stat + .stat { border-left: 0; border-top: var(--rule); }
-            .value { font-size: 2rem; }
-            .stat .icon { position: static; margin: 0; }
             .flow { padding: 0 var(--space-3); gap: var(--space-3); grid-template-columns: 5rem minmax(0, 1fr); }
             .track, .scope { font-size: .75rem; }
             .flow li { font-size: var(--fs-sm); }
             .stage { gap: var(--space-1) var(--space-2); }
-            .stage .refs { display: block; width: 100%; }
-            .stage .refs a { margin: 0 var(--space-3) 0 0; }
-            dl > div { grid-template-columns: 1fr; gap: var(--space-1); }
+            .stage .refs { width: 100%; }
+            details dl > div { grid-template-columns: 1fr; gap: var(--space-1); }
+            .tags { font-size: var(--fs-xs); }
+            .tags a { font-size: var(--fs-sm); padding-inline: var(--space-2); }
             .limit, .chart { padding: var(--space-4); }
             .bar { grid-template-columns: 1fr auto; gap: var(--space-1) var(--space-2); padding-block: var(--space-2); }
             .bar svg { grid-row: 2; grid-column: 1 / -1; }
@@ -420,7 +418,7 @@
             :root, :root[data-theme] { color-scheme: light !important; --fs-base: 10pt; --fs-sm: 9pt; --fs-prose: 10.5pt; }
             body { font-size: var(--fs-prose); line-height: 1.45; }
             .wrap { width: 100%; max-width: none; }
-            .mast, nav, .back, .skip, .stat .icon, .anchor::after { display: none; }
+            .mast, nav, .back, .skip, .anchor::after { display: none; }
             main, .hero, footer .wrap { display: block; padding: 0; }
             .notice, #overview, .boundaries, article, article + article { margin-top: 12pt; }
             .notice, footer { padding: 6pt; }
@@ -428,9 +426,8 @@
             h1 { font-size: 36pt; }
             h2, .boundaries h2 { font-size: 22pt; }
             h3 { font-size: 15pt; }
-            .lead { max-width: none; font-size: 12pt; }
-            .stat { display: block; font-size: 9pt; padding: 5pt; }
-            .value { display: block; font-size: 19pt; }
+            .lead, #overview > p { max-width: none; font-size: 12pt; }
+            .findings > div { grid-template-columns: 1fr 3fr; column-gap: 12pt; padding-block: 5pt; }
             .flow { grid-template-columns: 6rem 1fr; }
             .flow li { padding-block: 7pt; }
             details::details-content { display: block; content-visibility: visible; }
@@ -440,7 +437,7 @@
             .table-scroll table { min-width: 0; }
             caption { position: static; }
             td, th { padding: 4pt; }
-            h2, h3, h4, summary, .scope, .byline, caption { break-after: avoid; }
+            h2, h3, h4, summary, .scope, .tags, .byline, caption { break-after: avoid; }
             tr, figure, dl > div, .limit, pre { break-inside: avoid; }
             p { widows: 3; orphans: 3; }
             svg, .legend { print-color-adjust: exact; }
@@ -588,8 +585,7 @@
                     <h1>Specification audits of <em>Rattle</em></h1>
                     <p class="lead">
                       This report collects published work on Rattle’s specifications by independent auditors and the
-                      Rattle team. The verified parser follows a grammar that rejects some intended syntax. The
-                      contracts for seven zlib helpers allow shorter matches than their comments describe.
+                      Rattle team.
                     </p>
                     <p class="release">Release under review
                         <a href="https://github.com/anthropics/rattle/commit/3237c1496bb7566637d2bacf51c67d8c984d4e56">anthropics/rattle@3237c1496</a>
@@ -603,7 +599,7 @@
                       verification.
                     </p>
                     <p>
-                      The report links to 245 distinct source locations. <a href="#scope">Coverage and limits (§09)</a>
+                      The report links to 247 distinct source locations. <a href="#scope">Coverage and limits (§09)</a>
                     </p>
                 </div>
             </div>
@@ -613,33 +609,56 @@
     <main id="layout" class="wrap" tabindex="-1">
         <div id="overview">
             <h2 class="eyebrow">Executive overview</h2>
-            <div class="stats">
-                <a class="stat" href="#roundtrip">
-                    <span class="value">99,298</span>
-                    <span class="takeaway">A round-trip audit tested these generated ASTs with and without hints, using one spelling per tree.</span>
-                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 5l14 14M6 19h13V6"/></svg>
-                </a>
-                <a class="stat" href="#couplet">
-                    <span class="value">7</span>
-                    <span class="takeaway">These zlib contracts allow different match lengths for the same input. The audits found no decoding errors.</span>
-                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 5l14 14M6 19h13V6"/></svg>
-                </a>
-                <a class="stat" href="#social">
-                    <span class="value">17 <small>of 82</small></span>
-                    <span class="takeaway">A reviewer flagged these surviving edits across 13 crates for closer inspection. The count does not measure defects.</span>
-                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 5l14 14M6 19h13V6"/></svg>
-                </a>
-                <a class="stat" href="#survey">
-                    <span class="value">1,624 <small>of 7,680</small></span>
-                    <span class="takeaway">Function edits across 127 crates passed a <code>.dev</code> trial, which does not issue a final verdict.</span>
-                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 5l14 14M6 19h13V6"/></svg>
-                </a>
-                <a class="stat" href="#calendar">
-                    <span class="value">60 <small>of 3,652,425</small></span>
-                    <span class="takeaway">A third-party calendar library placed these dates 366 days too late. All fell in year zero.</span>
-                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 5l14 14M6 19h13V6"/></svg>
-                </a>
-            </div>
+            <p>
+              The audits found gaps in both directions: some specifications reject intended inputs, while others allow
+              results that contradict the documentation. Because a proof establishes only the formal claim as written,
+              code can verify against either kind—and not every gap is a shipped defect.
+            </p>
+            <dl class="findings">
+                <div>
+                    <dt>Shipped parser defects</dt>
+                    <dd>
+                      Adding a harmless hint before <code>'a' =&gt;</code> makes Rattle’s
+                      <a href="#search">verified parser reject a match arm</a>. Because the shipped formal grammar
+                      shares the bug, the proof of agreement holds.
+                    </dd>
+                </div>
+                <div>
+                    <dt>Misleading contracts</dt>
+                    <dd>
+                      Shipped contracts for <a href="#helpers">seven zlib helpers</a> allow shorter matches than their
+                      comments describe, though audits found no decoding error. Separately,
+                      <a href="#bindings">scoping bugs in the AnTT façade</a> can bind a name in a contract to the wrong
+                      value.
+                    </dd>
+                </div>
+                <div>
+                    <dt>Intended latitude and omissions</dt>
+                    <dd>
+                      Anthropic’s <a href="#decoder">zlib decoder contract</a> deliberately allows two different errors
+                      on malformed input. By contrast, a client needing a <a href="#alloc">bound on total allocation</a>
+                      found that Rattle’s vector contracts omit that guarantee.
+                    </dd>
+                </div>
+                <div>
+                    <dt>Review and harness blind spots</dt>
+                    <dd>
+                      In a test fixture, a <a href="#symlink">scoped diff missed a deleted clause behind a symlink</a>,
+                      and one <a href="#clause">mutation harness</a> can count build errors as proof rejections. A
+                      <a href="#social">mutation survivor rate</a> does not measure the defect rate: intended latitude
+                      also lets edits verify.
+                    </dd>
+                </div>
+                <div>
+                    <dt>Third-party errors and experiments</dt>
+                    <dd>
+                      Outside Anthropic’s release, an <a href="#calendar">independent day count</a> caught a year-zero
+                      error shared by a third-party calendar library and its specification. In
+                      <a href="#equiv">controlled experiments</a>, comparing outputs revealed which surviving edits
+                      changed behavior.
+                    </dd>
+                </div>
+            </dl>
         </div>
         <nav aria-label="Contents">
             <div class="eyebrow">Contents</div>
@@ -663,14 +682,25 @@
         </nav>
         <div class="report">
             <figure class="boundaries">
-                <figcaption><h2>What the proof covers, from source to x86-64 Linux</h2></figcaption>
+                <figcaption>
+                    <h2>What Rattle proves and what it assumes</h2>
+                    <p>
+                      The same AnTT kernel checks both program proofs and the backend refinement proof against their
+                      theorem statements. Every verdict rests on Rattle’s
+                      <a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/THREAT_MODEL_DETAILS.md#what-is-trusted">trust assumptions</a>:
+                      the kernel is sound, the elaborator and AnTT interface (the façade) are correct, and every listed
+                      axiom holds. Readers must still judge whether the theorem statements and the formal semantics of
+                      MIR and x86-64 Linux capture the intended behavior.
+                    </p>
+                </figcaption>
                 <div class="flow">
                     <svg class="track" role="img" aria-labelledby="flow-title flow-desc" text-anchor="middle">
-                        <title id="flow-title">What the proof covers, from source to x86-64 Linux</title>
+                        <title id="flow-title">Proof boundaries from source to x86-64 Linux</title>
                         <desc id="flow-desc">
-                          This four-stage diagram separates trusted source-to-MIR lowering, AnTT-checked MIR
-                          obligations, full verdicts from the proved MIR-to-x86 backend, and x86-64 Linux execution
-                          assumptions.
+                          Four-stage pipeline from source files (.rt and .rs) through MIR and the compiled binary to
+                          x86-64 Linux. Rattle trusts source-to-MIR lowering. The same AnTT kernel checks both the
+                          program’s MIR obligations and the backend refinement proof. Running the binary assumes that
+                          the processor and Linux behave as modeled.
                         </desc>
                         <line x1="50%" y1="12.5%" x2="50%" y2="87.5%" stroke="currentColor"/>
                         <defs><path id="arrowhead" d="M-5 -3 0 3 5 -3" fill="none" stroke="currentColor" stroke-width="1.5"/></defs>
@@ -682,37 +712,45 @@
                         <rect x="2%" width="96%" height="40" rx="4" y="37.5%" transform="translate(0 -20)"/>
                         <text x="50%" y="37.5%" dy=".35em">MIR</text>
                         <rect x="2%" width="96%" height="40" rx="4" y="62.5%" transform="translate(0 -20)"/>
-                        <text x="50%" y="62.5%" dy=".35em">Verdict</text>
+                        <text x="50%" y="62.5%" dy=".35em">Binary</text>
                         <rect class="assumed" x="2%" width="96%" height="40" rx="4" y="87.5%" transform="translate(0 -20)"/>
                         <text x="50%" y="87.5%" dy=".35em">x86-64</text>
                     </svg>
                     <ol>
-                        <li>
+                        <li id="stage-frontend">
                             <div class="stage"><span class="status">Trusted</span> <b>Source to MIR</b> <span class="refs"><a href="#grammar">§01</a><a href="#state">§04</a></span></div>
                             <p>
-                              The parser provably agrees with <code>Grammar.antt</code>. The proof relies on the front
-                              end to read contracts and translate source to MIR correctly.
+                              Although the parser provably agrees with <code>Grammar.antt</code>, the source language
+                              has no formal semantics. Rattle therefore trusts the front end to lower source code to MIR
+                              and interpret written contracts as the statements AnTT checks.
                             </p>
                         </li>
-                        <li>
-                            <div class="stage"><span class="status">Checked</span> <b>MIR and AnTT</b> <span class="refs"><a href="#helpers">§02</a><a href="#state">§04</a><a href="#drift">§05</a><a href="#external">§06</a><a href="#controls">§07</a></span></div>
+                        <li id="stage-mir">
+                            <div class="stage"><span class="status">AnTT-checked</span> <b>MIR obligations</b> <span class="refs"><a href="#helpers">§02</a><a href="#mutation">§03</a><a href="#state">§04</a><a href="#drift">§05</a><a href="#external">§06</a><a href="#controls">§07</a><a href="#first">§08</a></span></div>
                             <p>
-                              AnTT checks proofs of the MIR obligations generated from contracts. This step trusts the
-                              kernel, elaborator, façade, and listed axioms.
+                              The program proof rules out undefined behavior under MIR semantics and establishes
+                              <code>main</code>’s contract. For programs that call foreign code, the verdict stops at
+                              MIR and assumes the foreign functions’ contracts. A <code>.dev</code> trial issues no
+                              verdict.
                             </p>
                         </li>
-                        <li>
-                            <div class="stage"><span class="status">Proved</span> <b>MIR to binary</b> <span class="refs"><a href="#mutation">§03</a><a href="#first">§08</a></span></div>
+                        <li id="stage-backend">
+                            <div class="stage"><span class="status">AnTT-checked</span> <b>Backend refinement</b> <span class="refs"><a href="#mutation">§03</a><a href="#first">§08</a></span></div>
                             <p>
-                              Incremental <code>.dev</code> trials issue no verdict. A full binary verdict invokes the
-                              proved MIR-to-x86 backend, though the bootstrapped compiler binary remains trusted.
+                              For a full verdict, the
+                              <a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/compiler/backend/refinement/DETAILS.md#big-ideas">backend theorem</a>
+                              shows that each fair execution not killed matches a fair MIR run in its observable system
+                              calls and outcome. That theorem covers the backend source as lowered to MIR, not the
+                              bootstrapped compiler binary, which remains trusted.
                             </p>
                         </li>
-                        <li>
+                        <li id="stage-runtime">
                             <div class="stage"><span class="status">Assumed</span> <b>x86-64 Linux</b> <span class="refs"><a href="#state">§04</a><a href="#first">§08</a></span></div>
                             <p>
-                              The verdict assumes that the processor and Linux behave as modeled. A verified binary may
-                              still abort on stack overflow or heap exhaustion.
+                              Execution assumes that the processor and Linux behave as the proofs’ AnTT model allows.
+                              Anthropic tests a Lean twin of that x86-64 Linux model and assumes the two are equivalent.
+                              Even under these assumptions, a verified binary may abort on stack overflow or heap
+                              exhaustion.
                             </p>
                         </li>
                     </ol>
@@ -782,48 +820,52 @@
             <details>
                 <summary>Failure-mode taxonomy</summary>
                 <dl>
-                    <div>
+                    <div id="mode-over-rejection">
                         <dt>Over-rejection</dt>
                         <dd>
-                          A specification rejects intended inputs or valid fixes, whether through shared parser-grammar
-                          bugs or through overly narrow postconditions like <code>civil_time</code>’s year-zero bound.
+                          A specification rules out an intended input or a correct result. For example, Rattle’s formal
+                          grammar rejects intended syntax, and third-party <code>civil_time</code>’s lower bound
+                          excludes the true day counts for January and February of year zero.
                           <span class="refs"><a href="#grammar">§01</a><a href="#external">§06</a></span>
                         </dd>
                     </div>
-                    <div>
+                    <div id="mode-underspec">
                         <dt>Underspecification and nonuniqueness</dt>
                         <dd>
-                          A contract permits multiple distinct results for the same input, sometimes by design for
-                          heuristics and sometimes contrary to documented behavior as in the zlib match helpers.
+                          A contract leaves a property unconstrained or allows multiple results for the same input. That
+                          freedom can be intentional, as in a compression heuristic, or can contradict the
+                          documentation, as with the zlib match helpers.
                           <span class="refs"><a href="#helpers">§02</a><a href="#mutation">§03</a><a href="#state">§04</a><a href="#external">§06</a><a href="#controls">§07</a></span>
                         </dd>
                     </div>
-                    <div>
+                    <div id="mode-vacuity">
                         <dt>Vacuity and environmental assumptions</dt>
                         <dd>
-                          Contradictory preconditions, narrow runtime assumptions like <code>writes_succeed</code>, or
-                          allowed resource aborts can exempt some or all executions from meaningful contract
-                          obligations.
+                          An obligation holds vacuously on runs where its premise fails: contradictory preconditions
+                          exempt every run, while narrower assumptions such as <code>writes_succeed</code> exclude only
+                          failed writes from the theorem. Separately, a program that always aborts on resource limits
+                          escapes its return postcondition, not invariants or ongoing I/O constraints.
                           <span class="refs"><a href="#mutation">§03</a><a href="#drift">§05</a><a href="#first">§08</a></span>
                         </dd>
                     </div>
-                    <div>
+                    <div id="mode-shared">
                         <dt>Implementation-fitted specs and shared mistakes</dt>
                         <dd>
-                          When a specification copies a faulty branch or constant from the implementation, the original
-                          code can verify while a repair fails.
+                          When a specification repeats a faulty branch or constant from the implementation, the
+                          original code can verify while a repair fails. Shared structure alone does not show an error.
                           <span class="refs"><a href="#external">§06</a><a href="#controls">§07</a></span>
                         </dd>
                     </div>
-                    <div>
+                    <div id="mode-binding">
                         <dt>Binding and scoping mismatches</dt>
                         <dd>
-                          Lexical or façade rules bind a clause name differently from how it reads, as with pattern
-                          variables like <code>Some LIMIT</code>, nested lambdas, or macro destructuring.
+                          Scoping or façade rules bind a name in a clause to a different value than a reader expects.
+                          For example, <code>Some LIMIT</code> can bind a fresh variable instead of matching a constant,
+                          and façade bugs can misbind names in nested lambdas or macro patterns.
                           <span class="refs"><a href="#state">§04</a><a href="#first">§08</a></span>
                         </dd>
                     </div>
-                    <div>
+                    <div id="mode-blind-spots">
                         <dt>Diff and test harness blind spots</dt>
                         <dd>
                           Review tools can miss contract changes behind symlinks, external definitions, or private
@@ -837,6 +879,10 @@
             <section id="grammar">
               <div class="scope"><span>01</span> Independent audit · Shipped grammar</div>
               <h2>Bugs shared by the parser and its grammar</h2>
+              <div class="tags">
+                <p>Proof stage <a href="#stage-frontend">Source to MIR</a></p>
+                <p>Failure mode <a href="#mode-over-rejection">Over-rejection</a></p>
+              </div>
 
               <article id="search">
                 <h3><a class="anchor" href="#search">Three parser refusals and independent traces</a></h3>
@@ -1212,6 +1258,10 @@
             <section id="helpers">
               <div class="scope"><span>02</span> Independent audit · Shipped contracts</div>
               <h2>The zlib helpers allow shorter matches than documented</h2>
+              <div class="tags">
+                <p>Proof stage <a href="#stage-mir">MIR obligations</a></p>
+                <p>Failure mode <a href="#mode-underspec">Underspecification</a></p>
+              </div>
 
               <article id="couplet">
                 <h3><a class="anchor" href="#couplet">Non-uniqueness in <code>equal_bytes</code></a></h3>
@@ -1372,6 +1422,19 @@
             <section id="mutation">
               <div class="scope"><span>03</span> Independent audit · Shipped programs</div>
               <h2>Why some implementation changes still verify</h2>
+              <div class="tags">
+                <p>
+                  Proof stages
+                  <a href="#stage-mir">MIR obligations</a>
+                  <a href="#stage-backend">Backend refinement</a>
+                </p>
+                <p>
+                  Failure modes
+                  <a href="#mode-underspec">Underspecification</a>
+                  <a href="#mode-vacuity">Vacuity and assumptions</a>
+                  <a href="#mode-blind-spots">Diff and harness blind spots</a>
+                </p>
+              </div>
 
               <article id="social">
                 <h3><a class="anchor" href="#social">82 survivors classified across 13 crates</a></h3>
@@ -1752,6 +1815,19 @@
             <section id="state">
               <div class="scope"><span>04</span> Independent audit · Shipped contracts</div>
               <h2>What state, resource, and model contracts leave open</h2>
+              <div class="tags">
+                <p>
+                  Proof stages
+                  <a href="#stage-frontend">Source to MIR</a>
+                  <a href="#stage-mir">MIR obligations</a>
+                  <a href="#stage-runtime">x86-64 Linux</a>
+                </p>
+                <p>
+                  Failure modes
+                  <a href="#mode-underspec">Underspecification</a>
+                  <a href="#mode-binding">Binding and scoping</a>
+                </p>
+              </div>
 
               <article id="cover">
                 <h3><a class="anchor" href="#cover">Which resolver fields lack a postcondition?</a></h3>
@@ -1971,6 +2047,14 @@
             <section id="drift">
               <div class="scope"><span>05</span> Review tools · Contract changes</div>
               <h2>What an ordinary change review can miss</h2>
+              <div class="tags">
+                <p>Proof stage <a href="#stage-mir">MIR obligations</a></p>
+                <p>
+                  Failure modes
+                  <a href="#mode-vacuity">Vacuity and assumptions</a>
+                  <a href="#mode-blind-spots">Diff and harness blind spots</a>
+                </p>
+              </div>
 
               <article id="symlink">
                 <h3><a class="anchor" href="#symlink">A zlib postcondition vanished from a scoped diff</a></h3>
@@ -2117,6 +2201,15 @@
             <section id="external">
               <div class="scope"><span>06</span> Independent · Third-party Rattle code</div>
               <h2>When external evidence contradicts a verified contract</h2>
+              <div class="tags">
+                <p>Proof stage <a href="#stage-mir">MIR obligations</a></p>
+                <p>
+                  Failure modes
+                  <a href="#mode-over-rejection">Over-rejection</a>
+                  <a href="#mode-underspec">Underspecification</a>
+                  <a href="#mode-shared">Shared mistakes</a>
+                </p>
+              </div>
 
               <article id="calendar">
                 <h3><a class="anchor" href="#calendar">Third-party <code>civil_time</code> shares a year-zero clamp</a></h3>
@@ -2420,6 +2513,14 @@
             <section id="controls">
               <div class="scope"><span>07</span> Controlled experiments · Third-party code</div>
               <h2>Which surviving edits changed program behavior?</h2>
+              <div class="tags">
+                <p>Proof stage <a href="#stage-mir">MIR obligations</a></p>
+                <p>
+                  Failure modes
+                  <a href="#mode-underspec">Underspecification</a>
+                  <a href="#mode-shared">Shared mistakes</a>
+                </p>
+              </div>
 
               <article id="equiv">
                 <h3><a class="anchor" href="#equiv">Mutation campaigns with behavioral oracles</a></h3>
@@ -2604,6 +2705,19 @@
             <section id="first">
               <div class="scope"><span>08</span> First party · Shipped 17 Dec 2026</div>
               <h2>What Anthropic tested and proved about its specifications</h2>
+              <div class="tags">
+                <p>
+                  Proof stages
+                  <a href="#stage-mir">MIR obligations</a>
+                  <a href="#stage-backend">Backend refinement</a>
+                  <a href="#stage-runtime">x86-64 Linux</a>
+                </p>
+                <p>
+                  Failure modes
+                  <a href="#mode-vacuity">Vacuity and assumptions</a>
+                  <a href="#mode-binding">Binding and scoping</a>
+                </p>
+              </div>
 
               <article id="ray">
                 <h3><a class="anchor" href="#ray">Ray-tracer specification theorems</a></h3>
@@ -2934,7 +3048,7 @@
     <footer>
         <div class="wrap">
             <p>
-              <b>This report and its HTML webpage are AI-generated.</b><br>The report links to 245 distinct source
+              <b>This report and its HTML webpage are AI-generated.</b><br>The report links to 247 distinct source
               locations. <a href="#scope">Coverage and limits (§09)</a>
             </p>
             <a class="back" href="#top">↑ Back to top</a>
@@ -2980,6 +3094,18 @@
             if (!nav.contains(event.target)) setMenu(false);
         });
         root.classList.add('nav-ready');
+
+        // Some browsers leave a fragment inside a closed disclosure hidden.
+        function revealDefinition() {
+            const target = document.getElementById(location.hash.slice(1));
+            const details = target?.closest('details');
+            if (details && !details.open) {
+                details.open = true;
+                target.scrollIntoView();
+            }
+        }
+        window.addEventListener('hashchange', revealDefinition);
+        revealDefinition();
 
         const links = Array.from(list.querySelectorAll('a'));
         const sections = links.map(link => document.querySelector(link.hash));
